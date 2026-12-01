@@ -376,7 +376,7 @@ V.connect=function(){
     '<div class="field"><label class="lbl" for="c-partner">Your partner’s first name</label><input id="c-partner" type="text" maxlength="60"></div>'+
     pinFields()+
     '<button class="btn" id="c-create">Create private session</button></section>'+
-    '<section class="card soft small"><b>Got an invite?</b> Just open the link from the text message — you’ll create your own PIN and land in your own private questionnaire.</section>'+footNav();
+    '<section class="card soft small"><b>Got an invite?</b> Just open the link from the text message — you’ll create your own password and land in your own private questionnaire.</section>'+footNav();
   }
   var n=names(), pl=localStorage.getItem("tbc_partner_link_"+S.me.id);
   var msg="Hey "+n.partner+" ❤️ Here’s your private link for our Together by Choice questionnaire. Answer on your own time — nothing is shared until we both submit and agree. "+(pl||"");
@@ -387,8 +387,8 @@ V.connect=function(){
   (pl?'<section class="card soft"><h3>Invite '+esc(n.partner)+'</h3><p class="small muted">This link is only for '+esc(n.partner)+'.</p><div class="linkbox">'+esc(pl)+'</div>'+
    '<div class="row" style="margin-top:12px"><a class="btn" href="sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(msg)+'">Text the invite</a>'+
    '<button class="btn ghost" data-copy="'+esc(pl)+'">Copy link</button>'+(navigator.share?'<button class="btn ghost" id="c-share">Share…</button>':'')+'</div></section>':'')+
-  '<section class="card"><h3>📱 Put it on your iPhone Home Screen</h3><ol class="flow small"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with the arrow).</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b>.</li></ol><p class="small muted" style="margin:6px 0 0">It opens like an app and asks for your PIN each time.</p></section>'+
-  '<section class="card gold"><h3>Your private link</h3><p class="small">Your link + your 6-digit PIN are both needed to get in. Keep your PIN to yourself.</p><div class="linkbox">'+esc(linkFor(link))+'</div>'+
+  '<section class="card"><h3>📱 Put it on your iPhone Home Screen</h3><ol class="flow small"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with the arrow).</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b>.</li></ol><p class="small muted" style="margin:6px 0 0">It opens like an app and asks for your password each time.</p></section>'+
+  '<section class="card gold"><h3>Your private link</h3><p class="small">Your link + your password are both needed to get in. Keep your password to yourself.</p><div class="linkbox">'+esc(linkFor(link))+'</div>'+
   '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="'+esc(linkFor(link))+'">Copy my link</button><button class="btn ghost small" id="c-forget">Remove from this device</button></div></section>'+footNav();
 };
 V.answer=function(){
@@ -523,26 +523,33 @@ V.forward=function(){
   return h+footNav();
 };
 function pinFields(){
-  return '<div class="field"><label class="lbl" for="pin1">Create a 6-digit PIN</label><input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>'+
-         '<div class="field"><label class="lbl" for="pin2">Type it again</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>'+
-         '<p class="small muted">Only you know this PIN. Nobody can open your answers without it — not even with your link.</p>';
+  return '<div class="field"><label class="lbl" for="pin1">Create your password</label><input id="pin1" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="At least 4 characters"></div>'+
+         '<div class="field"><label class="lbl" for="pin2">Type it again</label><input id="pin2" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"></div>'+
+         '<label class="small" style="display:flex;align-items:center;gap:8px;margin:4px 0 12px"><input type="checkbox" data-showpw style="width:auto;margin:0"> Show password</label>'+
+         '<p class="small muted">Pick anything you’ll remember: letters, numbers, or a word. Only you should know it. Nobody can open your answers without it, not even with your link.</p>';
 }
 function readNewPin(){
   var a=$("pin1").value.trim(), b=$("pin2").value.trim();
-  if(!/^[0-9]{6}$/.test(a)){toast("PIN must be exactly 6 digits.");return null;}
-  if(a!==b){toast("The two PINs don’t match.");return null;}
+  if(a.length<4){toast("Password must be at least 4 characters.");return null;}
+  if(a!==b){toast("The two passwords don’t match. Tap “Show password” to check.");return null;}
   return a;
 }
-var linkInfo=null;
+var linkInfo=null, confirmedName=false;
 V.pin=function(){
   if(!linkInfo) return '<section class="card">Checking your link…</section>';
   if(linkInfo.error) return '<section class="card"><h2 class="title">This link isn’t valid</h2><p>Ask for a fresh invite, or start your own session.</p><button class="btn" id="c-forget">Start over</button></section>';
   var nm=esc(linkInfo.name||"");
+  if(!linkInfo.has_pin && !confirmedName) return '<section class="card soft" style="text-align:center"><p class="eyebrow">Private invite</p><h2 class="title">This invite is for '+(nm||"your partner")+'</h2>'+
+    '<p>Only '+(nm||"the person it was sent to")+' should open this link and create a password. If you sent this invite, don’t continue; go back to your own link instead.</p>'+
+    '<div class="row" style="justify-content:center;margin-top:12px"><button class="btn" id="pin-iam">Yes, I’m '+(nm||"the invited person")+'</button><button class="btn ghost" id="pin-notme">No, I’m not</button></div></section>';
   if(!linkInfo.has_pin) return '<section class="card soft"><p class="eyebrow">Welcome'+(nm?', '+nm:'')+'</p><h2 class="title">You’ve been invited</h2><p>This is a private space for the two of you to answer the same questions separately, then decide together what to talk through. Nothing you write is shown until you <b>both</b> submit and agree.</p></section>'+
-    '<section class="card"><h3>First, create your PIN</h3>'+pinFields()+'<button class="btn" id="pin-set">Create PIN &amp; continue</button></section>';
-  return '<section class="card" style="text-align:center"><p class="eyebrow">Locked</p><h2 class="title">Welcome back'+(nm?', '+nm:'')+'</h2><p class="muted">Enter your 6-digit PIN.</p>'+
-    '<input id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••" style="max-width:220px;text-align:center;font-size:1.6rem;letter-spacing:.4em;margin:6px auto 14px;display:block">'+
-    '<button class="btn" id="pin-go">Unlock</button><p class="small muted" style="margin-top:14px">Forgot it? For your privacy there’s no reset — ask your partner to start a new session.</p></section>';
+    '<section class="card"><h3>First, create your password</h3>'+pinFields()+'<button class="btn" id="pin-set">Create password &amp; continue</button></section>';
+  return '<section class="card" style="text-align:center"><p class="eyebrow">Locked</p><h2 class="title">Welcome back'+(nm?', '+nm:'')+'</h2><p class="muted">Enter your password.</p>'+
+    '<input id="pin-in" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" style="max-width:260px;text-align:center;font-size:1.2rem;margin:6px auto 6px;display:block">'+
+    '<div style="display:flex;justify-content:center"><label class="small" style="display:flex;align-items:center;gap:8px;margin:4px 0 12px"><input type="checkbox" data-showpw style="width:auto;margin:0"> Show password</label></div>'+
+    '<button class="btn" id="pin-go">Unlock</button>'+
+    '<p style="margin-top:16px"><button class="btn ghost small" id="pin-forgot">Forgot password?</button></p>'+
+    '<p class="small muted" style="margin:16px 0 0">Not '+(nm||"this person")+'? <button class="btn ghost small" id="pin-notme">This isn’t my link</button></p></section>';
 };
 function showPin(){
   S=null; step="pin"; linkInfo=null; render();
@@ -551,7 +558,7 @@ function showPin(){
 function unlock(pin){
   rpc("tbc_unlock",{p_link:link,p_pin:pin}).then(function(r){
     if(r.error){toast(r.error);var i=$("pin-in");if(i){i.value="";i.focus();}return;}
-    token=r.key; sessionStorage.setItem("tbc_key",token);
+    token=r.key; sessionStorage.setItem("tbc_key",token); localStorage.setItem("tbc_link",link);
     return load().then(function(){
       var h=new URLSearchParams(location.hash.slice(1)).get("s");
       go(V[h]&&h!=="pin"?h:(S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome")));
@@ -606,10 +613,20 @@ document.addEventListener("click",function(e){
   if(d.revsave){var tx=document.querySelector('[data-revtext="'+d.revsave+'"]').value;act(rpc("tbc_agreement",{p_token:token,p_action:"revise",p_id:d.revsave,p_body:tx}),"Revision proposed — waiting for both to accept.");return;}
   switch(el.id){
     case "c-create": create(); break;
-    case "c-forget": if(confirm("Remove this session from this device? You’ll need your link and PIN to get back in.")){lockNow(true);link=null;localStorage.removeItem("tbc_link");location.hash="";step="welcome";render();} break;
+    case "c-forget": if(confirm("Remove this session from this device? You’ll need your link and password to get back in.")){lockNow(true);link=null;localStorage.removeItem("tbc_link");location.hash="";step="welcome";render();} break;
     case "lock-btn": lockNow(); break;
     case "pin-go": unlock($("pin-in").value.trim()); break;
     case "pin-set": var np=readNewPin(); if(np) unlock(np); break;
+    case "pin-iam": confirmedName=true; render(); var f=$("pin1"); if(f) f.focus(); break;
+    case "pin-notme":
+      var mine=localStorage.getItem("tbc_link");
+      if(mine && mine!==link){ location.replace(location.pathname+"#t="+mine); location.reload(); }
+      else { link=null; localStorage.removeItem("tbc_link"); history.replaceState(null,"",location.pathname); step="welcome"; render(); toast("Open your own private link, or start a new session."); }
+      break;
+    case "pin-forgot":
+      if(confirm("Reset your password?\n\nTo protect your privacy, this also ERASES your own answers and private notes, so nobody can reset your password to read them. You’ll create a new password and start the questions fresh.\n\nYour partner’s answers are not touched."))
+        rpc("tbc_reset_password",{p_link:link}).then(function(r){ if(r&&r.error){toast(r.error);return;} confirmedName=true; showPin(); toast("Password cleared. Create a new one."); }).catch(function(e){toast(e.message);});
+      break;
     case "c-share": navigator.share({title:"Together by Choice",text:"Your private link for our questionnaire:",url:localStorage.getItem("tbc_partner_link_"+S.me.id)}).catch(function(){}); break;
     case "s-submit":
       var left=TOTAL-answeredCount(S.me.answers);
@@ -674,6 +691,9 @@ document.addEventListener("visibilitychange",function(){
   else if(token && hiddenAt && Date.now()-hiddenAt>10*60*1000){lockNow(true);}
   else poll();
 });
+document.addEventListener("change",function(e){
+  if(e.target.matches&&e.target.matches("[data-showpw]")){var on=e.target.checked;Array.prototype.forEach.call(document.querySelectorAll("[data-pw]"),function(i){i.type=on?"text":"password";});}
+});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="pin-in"){unlock(e.target.value.trim());}});
 window.addEventListener("pagehide",function(){flush(true);});
 
@@ -681,7 +701,7 @@ window.addEventListener("pagehide",function(){flush(true);});
 function boot(){
   var h=new URLSearchParams(location.hash.slice(1));
   localStorage.removeItem("tbc_token");
-  if(h.get("t")){link=h.get("t");localStorage.setItem("tbc_link",link);} else link=localStorage.getItem("tbc_link");
+  if(h.get("t")){link=h.get("t");} else link=localStorage.getItem("tbc_link");
   if(link && !h.get("t")) history.replaceState(null,"","#t="+link+(h.get("s")?"&s="+h.get("s"):""));
   token=sessionStorage.getItem("tbc_key");
   var want=h.get("s");
