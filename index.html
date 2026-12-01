@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f7ece9">
+<title>Together by Choice — Relationship Autonomy &amp; Alignment</title>
+<style>
+:root{
+  --ink:#3b2a30; --muted:#7c6a70; --canvas:#f8f0ed; --paper:#fffaf8;
+  --rose:#b9657a; --rose-deep:#8f4559; --blush:#f5dfe2; --blush-2:#fbeef0;
+  --mauve:#8a6378; --gold:#c49a6c; --gold-soft:#f6eadb; --line:#ecdcd8;
+  --ok:#7d8a5a; --ok-soft:#eef0e2;
+  --shadow:0 12px 34px rgba(110,60,72,.10); --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;min-width:320px;color:var(--ink);
+  background:radial-gradient(circle at 92% 0%,rgba(236,190,196,.55),transparent 30rem),
+             radial-gradient(circle at 0% 30%,rgba(242,214,190,.45),transparent 24rem),var(--canvas);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid rgba(185,101,122,.4);outline-offset:2px}
+h1,h2,h3,p{margin-top:0}
+.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500}
+.shell{width:min(820px,calc(100% - 24px));margin:0 auto}
+header.top{padding:22px 0 6px}
+.eyebrow{margin:0 0 4px;color:var(--rose-deep);font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.brand{margin:0;font-family:Georgia,serif;font-weight:500;font-size:1.35rem;letter-spacing:-.02em}
+.brand small{display:block;color:var(--muted);font:600 .8rem/1.3 system-ui,sans-serif;letter-spacing:0}
+nav.steps{position:sticky;top:0;z-index:5;margin:10px 0 0;padding:10px 0;background:rgba(248,240,237,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.steps-row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+.steps-row::-webkit-scrollbar{display:none}
+.step-pill{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--muted);font-size:.85rem;font-weight:700;white-space:nowrap}
+.step-pill b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--blush);color:var(--rose-deep);font-size:.72rem}
+.step-pill[aria-current="step"]{background:var(--rose);border-color:var(--rose);color:#fff}
+.step-pill[aria-current="step"] b{background:rgba(255,255,255,.25);color:#fff}
+.step-pill.locked{opacity:.55}
+main{padding:18px 0 40px}
+.card{margin:0 0 16px;padding:20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);box-shadow:var(--shadow)}
+.card.soft{background:linear-gradient(120deg,#fff3f3,#fffaf6);border-color:#f0d6d8;box-shadow:none}
+.card.gold{background:var(--gold-soft);border-color:#eedcc4;box-shadow:none}
+.card.ok{background:var(--ok-soft);border-color:#dfe3cc;box-shadow:none}
+h1.hero{font-family:Georgia,serif;font-weight:500;font-size:clamp(2.1rem,8vw,3.4rem);line-height:1;letter-spacing:-.04em;margin:6px 0 12px}
+h2.title{font-family:Georgia,serif;font-weight:500;font-size:clamp(1.5rem,5vw,2rem);line-height:1.1;margin-bottom:8px}
+h3{font-size:1.05rem;line-height:1.35;margin-bottom:8px}
+.lede{color:#5e4a51;font-size:1.06rem}
+.muted{color:var(--muted)} .small{font-size:.86rem}
+.principles{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:16px}
+.principle{padding:14px;border-radius:14px;background:rgba(255,250,248,.75);border:1px solid #fff}
+.principle b{display:block;color:var(--rose-deep);font-size:.9rem}
+.principle span{color:var(--muted);font-size:.86rem}
+ol.flow{margin:0;padding-left:1.2rem} ol.flow li{margin:4px 0}
+label.lbl{display:block;margin:0 0 6px;color:#6b555c;font-size:.76rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+input[type=text],input[type=date],select,textarea{width:100%;border:1px solid #e2cdcc;border-radius:11px;background:#fffdfc;padding:11px 12px;font-size:16px}
+textarea{min-height:110px;resize:vertical;line-height:1.5}
+textarea:disabled{background:#f7efed;color:#6f5d62}
+.field{margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 18px;border-radius:12px;background:var(--rose);color:#fff;font-weight:750;text-decoration:none}
+.btn:hover{background:var(--rose-deep)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:var(--blush-2);color:var(--rose-deep);border:1px solid #ecc9cf}
+.btn.ghost:hover{background:var(--blush)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:.88rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.nav-foot{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.progress{height:9px;border-radius:999px;background:#eedfdc;overflow:hidden;margin:8px 0 4px}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--rose),var(--gold));border-radius:inherit;transition:width .25s}
+.group{margin-top:28px;scroll-margin-top:70px}
+.group-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+.num{flex:0 0 38px;height:38px;display:grid;place-items:center;border-radius:50%;background:var(--blush);color:var(--rose-deep);font-weight:850;font-size:.9rem}
+.group-head h2{margin:0 0 2px;font-family:Georgia,serif;font-weight:500;font-size:1.4rem}
+.group-head p{margin:0;color:var(--muted);font-size:.92rem}
+.q{margin:10px 0;padding:16px;border:1px solid var(--line);border-radius:14px;background:#fffdfc}
+.q:focus-within{border-color:#dcaab4;box-shadow:0 0 0 3px rgba(185,101,122,.10)}
+.qmeta{color:var(--rose-deep);font-size:.72rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.q h3{font-weight:650}
+.tools{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.mic{padding:7px 10px;border-radius:9px;background:var(--blush-2);color:var(--rose-deep);border:1px solid #ecc9cf;font-size:.82rem;font-weight:750}
+.mic.on{background:var(--rose);color:#fff}
+.status-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d8c3c3;margin-right:6px}
+.status-dot.on{background:var(--ok)}
+.status-list{list-style:none;margin:8px 0 0;padding:0}
+.status-list li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.status-list li:last-child{border:0}
+.pair{margin:12px 0;border:1px solid var(--line);border-radius:14px;background:#fffdfc;overflow:hidden}
+.pair .prompt{padding:13px 15px;background:var(--blush-2);font-weight:700;border-bottom:1px solid var(--line)}
+.answers{display:grid;grid-template-columns:1fr 1fr}
+.ans{padding:13px 15px;min-width:0}
+.ans+.ans{border-left:1px solid var(--line)}
+.who{display:block;margin-bottom:5px;color:var(--mauve);font-size:.72rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.atext{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{color:#a8979b;font-style:italic}
+.mynote{padding:12px 15px;border-top:1px solid var(--line);background:#fffaf5}
+.mynote textarea{min-height:70px}
+.agreement{padding:14px;margin:10px 0;border:1px solid var(--line);border-radius:14px;background:#fffdfc}
+.agreement.done{border-color:#d8ddbf;background:var(--ok-soft)}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:800;background:var(--blush);color:var(--rose-deep)}
+.badge.ok{background:#e3e8cc;color:#56603a}
+.choice{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:#fffdfc}
+.choice input{margin-top:4px;accent-color:var(--rose);width:18px;height:18px}
+.check{display:flex;gap:10px;align-items:flex-start}
+.check input{margin-top:3px;width:20px;height:20px;accent-color:var(--rose);flex:0 0 auto}
+.linkbox{padding:10px 12px;border-radius:10px;background:#fff;border:1px dashed #dcb9be;font-family:ui-monospace,monospace;font-size:.78rem;overflow-wrap:anywhere}
+.week{display:grid;gap:8px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:12px;background:#fffdfc}
+.week b{color:var(--rose-deep)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;max-width:min(420px,calc(100vw - 30px));padding:12px 16px;border-radius:12px;background:#5a3442;color:#fff;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translate(-50%,12px);transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.save{font-size:.82rem;color:var(--muted)}
+footer{padding:0 0 30px;text-align:center;color:var(--muted);font-size:.85rem}
+@media (max-width:640px){
+  .principles{grid-template-columns:1fr}
+  .answers{grid-template-columns:1fr}
+  .ans+.ans{border-left:0;border-top:1px solid var(--line)}
+  .card{padding:16px}
+  .q{padding:14px}
+}
+</style>
+</head>
+<body>
+<header class="top shell">
+  <p class="eyebrow">Together by Choice</p>
+  <p class="brand">Relationship Autonomy &amp; Alignment<small id="who-line"></small></p>
+</header>
+<nav class="steps" aria-label="Steps"><div class="shell steps-row" id="steps"></div></nav>
+<main class="shell" id="view" tabindex="-1"></main>
+<footer class="shell">Made for honest conversation, not a pass/fail test.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var SB = "https://ivcptqrkgeeidzkouldt.supabase.co";
+var KEY = "sb_publishable_Mq2vzjS3KfkdA6KvYNiZWg_PK7tZLxY";
+
+var QUESTION_GROUPS = [
+ {id:"identity",title:"Identity, autonomy & space",intro:"A relationship can be close without either person disappearing inside it.",questions:[
+  "How much do you feel like yourself in this relationship right now? What helps you feel that way, or makes it harder?",
+  "What does having enough personal space, independence, and freedom look like for you?",
+  "Which decisions do you need to feel are yours to make, even while being a committed partner?",
+  "Where, if anywhere, do you feel pressured to shrink, change, explain, or give up a part of yourself?",
+  "How can we support each other’s individuality without making the relationship feel less important?"]},
+ {id:"communication",title:"Communication, questions & skepticism",intro:"The goal is not agreement on everything; it is to understand where the other person is coming from.",questions:[
+  "When we talk about something important, what helps you feel genuinely heard and understood?",
+  "When one of us asks a question, what makes it feel curious and caring? What makes it feel like skepticism, an accusation, or a cross-examination?",
+  "What topics most often leave you feeling like you have to defend yourself? What happens in those conversations?",
+  "Describe a recent conversation that did not go well. What did you need in that moment that you did not receive?",
+  "How would you like us to pause and return to a hard conversation when either of us gets overwhelmed?",
+  "How can you tell that someone understands your point of view even when they do not agree with it?"]},
+ {id:"trust",title:"Trust, safety & judgment",intro:"Trust is not control. It is the ability to believe in each other’s care, honesty, and follow-through.",questions:[
+  "What does trust look like to you in everyday life, not just in big moments?",
+  "What has strengthened your trust in this relationship? What, if anything, has made trust harder?",
+  "Where do you draw the line between healthy privacy and the transparency you need to feel secure?",
+  "What do you need in order to trust each other’s judgment, choices, and intentions more?",
+  "When a misunderstanding happens, what would help you feel safer before it turns into a bigger story?"]},
+ {id:"connection",title:"Emotional connection & support",intro:"Care can be real and still be expressed in ways the other person does not recognize.",questions:[
+  "When do you feel most loved, appreciated, and emotionally close to me?",
+  "What kind of support helps you when you are stressed, hurt, or overwhelmed? What kind does not help?",
+  "What affection, attention, or everyday connection do you miss or want more of?",
+  "What is something you genuinely appreciate about how we have loved or supported each other?",
+  "What emotional need of yours do you feel has not been fully seen or understood?"]},
+ {id:"conflict",title:"Conflict, repair & accountability",intro:"This section is about patterns and responsibility, not building a case against one person.",questions:[
+  "What conflict patterns keep repeating between us?",
+  "What is your own part in those patterns? Include reactions, habits, or things you avoid saying.",
+  "When you hurt the other person, what does a meaningful apology and repair look like to you?",
+  "What do you need from the other person during conflict in order to stay respectful and engaged?",
+  "What is one pattern you want us to stop repeating, and what could replace it?"]},
+ {id:"finances",title:"Finances & shared responsibility",intro:"Money can carry fear, fairness, freedom, security, and old expectations all at once.",questions:[
+  "What does financial security mean to you personally?",
+  "What feels fair to you about income, bills, spending, saving, and financial responsibility?",
+  "What money expectations or worries have you been carrying without fully saying out loud?",
+  "How would you like us to talk about spending, debt, savings, or financial stress when there is tension?",
+  "What concrete financial goal or agreement would make you feel more like a team?"]},
+ {id:"ambition",title:"Ambition, goals & support",intro:"A healthy partnership makes room for two people to grow, not just one shared identity.",questions:[
+  "What personal goals, dreams, or responsibilities matter most to you in this season of life?",
+  "Where do you feel supported in pursuing those goals, and where do you feel misunderstood or held back?",
+  "What practical support from your partner would make a real difference?",
+  "How do you want us to balance individual goals with quality time and shared responsibilities?",
+  "What fear do you have about your ambitions or needs being seen as a threat to the relationship?"]},
+ {id:"intimacy",title:"Intimacy, affection & boundaries",intro:"Answer at the level that feels safe. Intimacy includes emotional closeness, touch, sex, comfort, and consent.",questions:[
+  "What does emotional and physical intimacy mean to you right now?",
+  "How comfortable do you feel talking honestly about intimacy, affection, desire, or disconnection with me?",
+  "What kind of closeness, affection, or shared time helps you feel connected?",
+  "What are your boundaries around intimacy, touch, privacy, and consent that need to be respected without debate?",
+  "What is one conversation about intimacy or affection that feels important but has been hard to start?"]},
+ {id:"boundaries",title:"Nonnegotiables & healthy boundaries",intro:"A boundary is not a punishment. It names what someone needs in order to be safe, respected, and themselves.",questions:[
+  "What are your relationship nonnegotiables—the things you cannot keep accepting or giving up?",
+  "What are you genuinely open to compromising on, and what is not a compromise for you?",
+  "What boundaries around privacy, friends, family, time, or communication need more clarity?",
+  "What does respect look like in the moments when we are frustrated with each other?",
+  "What would help you hold your own boundaries without either person feeling controlled or abandoned?"]},
+ {id:"future",title:"Future, commitment & choice",intro:"The point is an honest choice, not staying out of habit or leaving out of one difficult moment.",questions:[
+  "If we both choose to continue, what kind of relationship do you hope we are building over the next one to three years?",
+  "What shared-life decisions matter most to you right now—home, family, work, location, lifestyle, or something else?",
+  "What uncertainty about our future feels hardest for you to sit with?",
+  "What does real commitment look like to you beyond simply remaining together?",
+  "What would need to become true for you to feel that this relationship is a healthy choice for you?"]},
+ {id:"repair",title:"Willingness to repair",intro:"Change has to be voluntary and specific. Neither person should promise more than they can honestly sustain.",questions:[
+  "What is one specific change you are personally willing to practice over the next 30 days?",
+  "What is one specific change you would ask of your partner, stated as a need rather than a demand?",
+  "What support, accountability, or outside help would make a repair effort more realistic?",
+  "How will you know whether actions—not just intentions—are creating more trust, autonomy, and understanding?",
+  "At the end of 30 days, what would you need to reflect on before deciding what comes next?"]}
+];
+var TOTAL = QUESTION_GROUPS.reduce(function(t,g){return t+g.questions.length;},0);
+
+var DISCUSS = [
+ {key:"similar",title:"Where we already align",prompts:["Which answers sounded alike, even in different words?","What strengths do we want to protect no matter what?"]},
+ {key:"different",title:"Where we see things differently",prompts:["Which differences surprised you?","Which differences are fine to keep — and which ones affect daily life?","Can each of us explain the other’s view in a way they agree is fair?"]},
+ {key:"needs",title:"Unmet needs",prompts:["What need did each of us name that hasn’t been met?","What would meeting it look like on an ordinary Tuesday?"]},
+ {key:"expect",title:"Expectations",prompts:["What have we each been expecting without saying it out loud?","Which expectations are realistic, and which need to be renegotiated?"]},
+ {key:"solutions",title:"Possible solutions",prompts:["What could we try that respects both people’s autonomy?","What is one small, specific thing we could start this week?","Anything here worth turning into a mutual agreement (next step)?"]}
+];
+
+var STEPS = [
+ {id:"welcome",label:"Welcome"},{id:"connect",label:"Connect"},{id:"answer",label:"Questions"},
+ {id:"submit",label:"Submit"},{id:"review",label:"Review"},{id:"discuss",label:"Discuss"},
+ {id:"agree",label:"Agreements"},{id:"forward",label:"Moving forward"}
+];
+
+var token = null, S = null, step = "welcome";
+var pending = {answers:{},notes:{},decision:{},shared:{},plan:{}};
+var saveTimer = null, lastSig = "", recognition = null;
+
+/* ---------- utils ---------- */
+function $(id){return document.getElementById(id);}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function qkey(g,i){return g.id+"-"+(i+1);}
+var toastT;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},3800);}
+function rpc(fn,args,keepalive){
+  return fetch(SB+"/rest/v1/rpc/"+fn,{method:"POST",keepalive:!!keepalive,headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify(args||{})})
+  .then(function(r){return r.text().then(function(t){
+    if(!r.ok){var m=t;try{m=JSON.parse(t).message||t;}catch(e){} throw new Error(m);}
+    return t?JSON.parse(t):null;});});
+}
+function linkFor(t){return location.origin+location.pathname+"#t="+t;}
+function names(){return {me:(S&&S.me.name)||"You",partner:(S&&S.partner.name)||"Your partner"};}
+function answeredCount(a){return Object.keys(a||{}).filter(function(k){return String(a[k]||"").trim().length>0;}).length;}
+function setSaveText(t){var els=document.querySelectorAll("[data-save]");Array.prototype.forEach.call(els,function(e){e.textContent=t;});}
+
+/* ---------- data ---------- */
+function applyPending(){
+  if(!S) return;
+  Object.assign(S.me.answers,pending.answers); Object.assign(S.me.notes,pending.notes);
+  Object.assign(S.me.decision,pending.decision);
+  if(S.shared) Object.assign(S.shared,pending.shared);
+  if(S.plan) Object.assign(S.plan,pending.plan);
+}
+function load(){
+  if(!token) return Promise.resolve();
+  return rpc("tbc_state",{p_token:token}).then(function(d){S=d;applyPending();}).catch(function(e){
+    if(/invalid link/.test(e.message)){localStorage.removeItem("tbc_token");token=null;S=null;toast("That private link isn’t valid. Start a new session or ask for a fresh link.");}
+    throw e;
+  });
+}
+function queue(kind,key,val){
+  pending[kind][key]=val; setSaveText("Saving…");
+  clearTimeout(saveTimer); saveTimer=setTimeout(flush,700);
+}
+function flush(keepalive){
+  clearTimeout(saveTimer);
+  var jobs=[];
+  ["answers","notes","decision"].forEach(function(f){
+    var p=pending[f]; if(Object.keys(p).length){pending[f]={};jobs.push(rpc("tbc_save",{p_token:token,p_field:f,p_patch:p},keepalive).catch(function(e){Object.assign(pending[f],p,pending[f]);throw e;}));}
+  });
+  ["shared","plan"].forEach(function(f){
+    var p=pending[f]; if(Object.keys(p).length){pending[f]={};jobs.push(rpc("tbc_shared_save",{p_token:token,p_kind:f,p_patch:p},keepalive).catch(function(e){Object.assign(pending[f],p,pending[f]);throw e;}));}
+  });
+  if(!jobs.length) return Promise.resolve();
+  return Promise.all(jobs).then(function(){setSaveText("✓ Saved — synced to your private session");})
+    .catch(function(e){setSaveText("Couldn’t save yet — will retry");toast("Save failed: "+e.message);saveTimer=setTimeout(flush,4000);});
+}
+
+/* ---------- nav ---------- */
+function isLocked(id){
+  if(id==="welcome"||id==="connect") return false;
+  if(!S) return true;
+  if(id==="review"||id==="discuss"||id==="agree") return !S.unlocked;
+  return false;
+}
+function renderNav(){
+  $("steps").innerHTML=STEPS.map(function(s,i){
+    return '<button class="step-pill'+(isLocked(s.id)?' locked':'')+'" data-go="'+s.id+'"'+(s.id===step?' aria-current="step"':'')+'><b>'+(i+1)+'</b>'+esc(s.label)+(isLocked(s.id)&&S?' 🔒':'')+'</button>';
+  }).join("");
+  var cur=$("steps").querySelector('[aria-current]'); if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:"nearest",inline:"center"});
+  $("who-line").textContent = S ? ("Signed in privately as "+names().me+" · with "+names().partner) : "";
+}
+function go(id){
+  if(pending && Object.keys(pending.answers).length) flush();
+  step=id; location.hash = token ? ("t="+token+"&s="+id) : ("s="+id);
+  render(); window.scrollTo(0,0);
+}
+function footNav(){
+  var i=STEPS.findIndex(function(s){return s.id===step;});
+  var prev=STEPS[i-1], next=STEPS[i+1];
+  return '<div class="nav-foot">'+(prev?'<button class="btn ghost" data-go="'+prev.id+'">← '+esc(prev.label)+'</button>':'<span></span>')+
+    (next?'<button class="btn" data-go="'+next.id+'">'+esc(next.label)+' →</button>':'')+'</div>';
+}
+
+/* ---------- views ---------- */
+var V = {};
+V.welcome=function(){
+  var n=S?esc(names().me)+" and "+esc(names().partner):"the two of you";
+  return '<section class="card soft"><p class="eyebrow">Welcome</p><h1 class="hero">Relationship alignment &amp; autonomy</h1>'+
+  '<p class="lede">A private way for '+n+' to put feelings into words, separately first, then decide together what is worth talking through.</p>'+
+  '<div class="principles"><div class="principle"><b>Equal voice</b><span>You answer the same questions independently, without interruption.</span></div>'+
+  '<div class="principle"><b>Consent-led sharing</b><span>Answers unlock only after both people submit and actively agree to share.</span></div>'+
+  '<div class="principle"><b>No verdict</b><span>This does not score the relationship or decide what either of you should do.</span></div></div></section>'+
+  '<section class="card"><h2 class="title">Why we’re doing this</h2>'+
+  '<p>We want to understand each other better, protect each person’s autonomy inside the relationship, name our differences honestly, build agreements we both actually choose — and decide, with clear eyes, whether we are good for each other and genuinely willing to make this work.</p>'+
+  '<p class="muted" style="margin:0">Take your time. Say what is true for you. There are no “right” answers here.</p></section>'+
+  '<section class="card"><h3>How it works</h3><ol class="flow">'+
+  '<li><b>Connect</b> — one person starts a private session and texts the other an invite link.</li>'+
+  '<li><b>Answer separately</b> — the same '+TOTAL+' questions. Type or use your phone keyboard’s mic to dictate. Everything saves automatically.</li>'+
+  '<li><b>Submit</b> — each person submits and chooses whether to share. Nothing is visible until <i>both</i> do.</li>'+
+  '<li><b>Review</b> — read each other’s answers side by side and jot private notes before you meet.</li>'+
+  '<li><b>Discuss</b> — a guided conversation through similarities, differences, needs, expectations and solutions.</li>'+
+  '<li><b>Agreements</b> — propose, accept, or revise mutual commitments.</li>'+
+  '<li><b>Moving forward</b> — each person privately says where they stand, plus an optional 30-day plan.</li></ol></section>'+
+  '<section class="card gold small"><b>Privacy:</b> each person gets their own private link — that link <i>is</i> your key, so don’t share yours. Your answers are stored on a secured server and the site will not show them to anyone else until both of you submit and consent. No accounts, no passwords.</section>'+
+  '<div class="nav-foot"><span></span><button class="btn" data-go="'+(S?"answer":"connect")+'">'+(S?"Continue →":"Get started →")+'</button></div>';
+};
+V.connect=function(){
+  if(!S){
+    return '<section class="card"><p class="eyebrow">Step 2 · Connect</p><h2 class="title">Start your private session</h2>'+
+    '<p class="muted">This creates two private links: one for you, one for your partner. You’ll text them theirs.</p>'+
+    '<div class="field"><label class="lbl" for="c-me">Your first name</label><input id="c-me" type="text" autocomplete="given-name" maxlength="60"></div>'+
+    '<div class="field"><label class="lbl" for="c-partner">Your partner’s first name</label><input id="c-partner" type="text" maxlength="60"></div>'+
+    '<button class="btn" id="c-create">Create private session</button></section>'+
+    '<section class="card soft small"><b>Got an invite?</b> Just open the link from the text message — you’ll land right in your own private questionnaire.</section>'+footNav();
+  }
+  var n=names(), pl=localStorage.getItem("tbc_partner_link_"+S.me.id);
+  var msg="Hey "+n.partner+" ❤️ Here’s your private link for our Together by Choice questionnaire. Answer on your own time — nothing is shared until we both submit and agree. "+(pl||"");
+  var p=S.partner;
+  return '<section class="card"><p class="eyebrow">Step 2 · Connect</p><h2 class="title">You’re connected, '+esc(n.me)+'</h2>'+
+  '<ul class="status-list"><li><span class="status-dot on"></span>'+esc(n.me)+' — that’s you</li>'+
+  '<li><span class="status-dot'+(p.joined?' on':'')+'"></span>'+esc(n.partner)+' — '+(p.joined?'has opened their invite':'hasn’t opened the invite yet')+'</li></ul></section>'+
+  (pl?'<section class="card soft"><h3>Invite '+esc(n.partner)+'</h3><p class="small muted">This link is only for '+esc(n.partner)+'.</p><div class="linkbox">'+esc(pl)+'</div>'+
+   '<div class="row" style="margin-top:12px"><a class="btn" href="sms:?&body='+encodeURIComponent(msg)+'">Text the invite</a>'+
+   '<button class="btn ghost" data-copy="'+esc(pl)+'">Copy link</button>'+(navigator.share?'<button class="btn ghost" id="c-share">Share…</button>':'')+'</div></section>':'')+
+  '<section class="card gold"><h3>Your private link — save it</h3><p class="small">Use this to get back in on another phone or browser. Don’t send this one to anyone.</p><div class="linkbox">'+esc(linkFor(token))+'</div>'+
+  '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="'+esc(linkFor(token))+'">Copy my link</button><button class="btn ghost small" id="c-forget">Sign out on this device</button></div></section>'+footNav();
+};
+V.answer=function(){
+  if(!S) return needSession();
+  var a=S.me.answers, locked=S.me.submitted, h='', n=answeredCount(a);
+  h+='<section class="card soft"><p class="eyebrow">Step 3 · Answer separately</p><h2 class="title">Take your time. Say what is true for you.</h2>'+
+     '<p style="margin:0">Answer in your own words. <b>Tip:</b> tap the 🎤 on your phone keyboard to dictate. Everything saves automatically and syncs to your private session — '+esc(names().partner)+' can’t see it.</p></section>';
+  if(locked) h+='<section class="card ok small">You’ve submitted — your answers are locked so the comparison stays fair.</section>';
+  h+='<div class="card" style="position:sticky;top:58px;z-index:3;padding:12px 16px"><div class="row" style="justify-content:space-between"><b class="serif" id="prog-label">'+n+' of '+TOTAL+' answered</b><span class="save" data-save>'+(locked?"Submitted":"Autosave on")+'</span></div><div class="progress"><span id="prog" style="width:'+(n/TOTAL*100)+'%"></span></div></div>';
+  var hasSpeech=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+  QUESTION_GROUPS.forEach(function(g,gi){
+    h+='<section class="group"><div class="group-head"><span class="num">'+String(gi+1).padStart(2,"0")+'</span><div><h2>'+esc(g.title)+'</h2><p>'+esc(g.intro)+'</p></div></div>';
+    g.questions.forEach(function(q,i){
+      var k=qkey(g,i);
+      h+='<article class="q"><div class="qmeta">Question '+(i+1)+' of '+g.questions.length+'</div><h3 id="l-'+k+'">'+esc(q)+'</h3>'+
+      '<textarea id="'+k+'" data-answer="'+k+'" aria-labelledby="l-'+k+'" placeholder="Write or dictate in your own words…"'+(locked?' disabled':'')+'>'+esc(a[k]||"")+'</textarea>'+
+      (hasSpeech&&!locked?'<div class="tools"><span class="save small">Saves automatically</span><button class="mic" data-mic="'+k+'">🎤 Dictate</button></div>':'')+'</article>';
+    });
+    h+='</section>';
+  });
+  return h+footNav();
+};
+V.submit=function(){
+  if(!S) return needSession();
+  var n=names(), me=S.me, p=S.partner, cnt=answeredCount(me.answers);
+  var h='<section class="card"><p class="eyebrow">Step 4 · Submit</p><h2 class="title">Submit &amp; choose to share</h2>'+
+  '<p class="muted">Answers stay private until <b>both</b> of you submit <b>and</b> both agree to share. You can withdraw consent any time before both have agreed.</p></section>';
+  h+='<section class="card"><h3>You ('+esc(n.me)+')</h3><p>'+cnt+' of '+TOTAL+' questions answered.</p>';
+  if(!me.submitted){
+    h+='<button class="btn" id="s-submit">Submit my answers</button><p class="small muted" style="margin:8px 0 0">After submitting, your answers are locked.</p>';
+  } else {
+    h+='<p><span class="badge ok">✓ Submitted</span></p><label class="check"><input type="checkbox" id="s-consent"'+(me.consent?' checked':'')+(S.unlocked?' disabled':'')+'><span>I choose to share my answers with '+esc(n.partner)+' for a joint, respectful comparison. I understand this is not a score or a decision made for me.</span></label>';
+  }
+  h+='</section><section class="card"><h3>'+esc(n.partner)+'</h3><ul class="status-list">'+
+  '<li><span class="status-dot'+(p.joined?' on':'')+'"></span>'+(p.joined?'Opened invite':'Hasn’t opened invite yet')+'</li>'+
+  '<li><span class="status-dot'+(p.answered>0?' on':'')+'"></span>'+p.answered+' of '+TOTAL+' answered</li>'+
+  '<li><span class="status-dot'+(p.submitted?' on':'')+'"></span>'+(p.submitted?'Submitted':'Not submitted yet')+'</li>'+
+  '<li><span class="status-dot'+(p.consent?' on':'')+'"></span>'+(p.consent?'Agreed to share':'Hasn’t agreed to share yet')+'</li></ul></section>';
+  h+= S.unlocked ? '<section class="card ok"><h3>🔓 Unlocked</h3><p style="margin:0">You both submitted and agreed to share. Take a breath — read with curiosity, not as evidence.</p><div class="row" style="margin-top:12px"><button class="btn" data-go="review">Read answers →</button></div></section>'
+    : '<section class="card soft small">🔒 Review, discussion and agreements open automatically when you’ve both submitted and agreed. This page updates on its own.</section>';
+  return h+footNav();
+};
+V.review=function(){
+  if(!S) return needSession(); if(!S.unlocked) return lockedCard();
+  var n=names(), mine=S.me.answers, theirs=S.partner.answers||{}, notes=S.me.notes;
+  var f=sessionStorage.getItem("tbc_filter")||"all";
+  var h='<section class="card"><p class="eyebrow">Step 5 · Review</p><h2 class="title">Next to each other, not against each other</h2>'+
+  '<p class="muted">These are simply the words each of you gave. Your notes below each question are <b>private to you</b> — use them to prepare before you meet.</p>'+
+  '<label class="lbl" for="r-filter">Show</label><select id="r-filter"><option value="all">All questions</option><option value="both">Both answered</option><option value="gaps">One answer missing</option><option value="noted">Ones I’ve noted</option></select></section>';
+  QUESTION_GROUPS.forEach(function(g){
+    var body='';
+    g.questions.forEach(function(q,i){
+      var k=qkey(g,i), a=String(mine[k]||"").trim(), b=String(theirs[k]||"").trim(), note=notes[k]||"";
+      if(f==="both"&&!(a&&b)) return; if(f==="gaps"&&a&&b) return; if(f==="noted"&&!String(note).trim()) return;
+      body+='<article class="pair"><div class="prompt">'+esc(q)+'</div><div class="answers">'+
+      '<div class="ans"><span class="who">'+esc(n.me)+' (you)</span><p class="atext'+(a?'':' empty')+'">'+(a?esc(a):'No response')+'</p></div>'+
+      '<div class="ans"><span class="who">'+esc(n.partner)+'</span><p class="atext'+(b?'':' empty')+'">'+(b?esc(b):'No response')+'</p></div></div>'+
+      '<div class="mynote"><label class="lbl" for="n-'+k+'">My private note</label><textarea id="n-'+k+'" data-note="'+k+'" placeholder="What I want to ask, appreciate, or understand better…">'+esc(note)+'</textarea></div></article>';
+    });
+    if(body) h+='<section class="group"><div class="group-head"><div><h2>'+esc(g.title)+'</h2></div></div>'+body+'</section>';
+  });
+  return h.replace('value="'+f+'"','value="'+f+'" selected')+'<p class="save small" data-save></p>'+footNav();
+};
+V.discuss=function(){
+  if(!S) return needSession(); if(!S.unlocked) return lockedCard();
+  var sh=S.shared||{};
+  var h='<section class="card soft"><p class="eyebrow">Step 6 · Discuss</p><h2 class="title">Talk it through, together</h2>'+
+  '<p>Sit together with one phone, or both on your own — notes here are <b>shared</b> and sync between your phones.</p>'+
+  '<ul style="margin:0;padding-left:1.1rem"><li>One topic at a time. Speaker talks; listener reflects back before responding.</li><li>Ask to understand, not to win.</li><li>Either person can call a 20-minute pause. Agree when you’ll come back.</li></ul></section>';
+  DISCUSS.forEach(function(d,i){
+    h+='<section class="card"><p class="eyebrow">Part '+(i+1)+' of '+DISCUSS.length+'</p><h3 class="serif" style="font-size:1.35rem">'+esc(d.title)+'</h3><ul class="muted" style="padding-left:1.1rem">'+d.prompts.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ul>'+
+    '<label class="lbl" for="d-'+d.key+'">Our shared notes</label><textarea id="d-'+d.key+'" data-shared="'+d.key+'" placeholder="What we heard, what matters, what we want to try…">'+esc(sh[d.key]||"")+'</textarea></section>';
+  });
+  return h+'<p class="save small" data-save></p>'+footNav();
+};
+V.agree=function(){
+  if(!S) return needSession(); if(!S.unlocked) return lockedCard();
+  var n=names(), me=S.me.id, list=S.agreements||[];
+  var h='<section class="card"><p class="eyebrow">Step 7 · Mutual agreements</p><h2 class="title">Agreements we both choose</h2>'+
+  '<p class="muted">Propose something specific and doable. It becomes an agreement only when you’ve <b>both</b> accepted it. Revising resets acceptance so you both re-agree.</p>'+
+  '<label class="lbl" for="a-new">Propose an agreement or commitment</label><textarea id="a-new" placeholder="Example: When either of us says ‘pause’, we stop for 20 minutes and come back at a set time."></textarea>'+
+  '<div class="row" style="margin-top:10px"><button class="btn" id="a-propose">Propose</button></div></section>';
+  if(!list.length) h+='<section class="card soft small">No agreements yet.</section>';
+  list.forEach(function(a){
+    var both=a.accepted_by.length>=2, iAccepted=a.accepted_by.indexOf(me)>=0, mine=a.proposed_by===me;
+    h+='<article class="agreement'+(both?' done':'')+'"><div class="row" style="justify-content:space-between"><span class="badge'+(both?' ok':'')+'">'+(both?'✓ Agreed by both':(iAccepted?'Waiting for '+esc(n.partner):'Needs your response'))+'</span>'+
+    '<span class="small muted">'+(mine?'Proposed by you':'Proposed by '+esc(n.partner))+(a.history.length?' · revised '+a.history.length+'×':'')+'</span></div>'+
+    '<p class="atext" style="margin:10px 0">'+esc(a.body)+'</p><div class="row">'+
+    (!iAccepted?'<button class="btn small" data-accept="'+a.id+'">Accept</button>':'')+
+    '<button class="btn ghost small" data-revise="'+a.id+'">Revise</button>'+(mine?'<button class="btn ghost small" data-withdraw="'+a.id+'">Withdraw</button>':'')+'</div>'+
+    '<div id="rv-'+a.id+'" hidden style="margin-top:10px"><textarea data-revtext="'+a.id+'">'+esc(a.body)+'</textarea><div class="row" style="margin-top:8px"><button class="btn small" data-revsave="'+a.id+'">Propose revision</button></div></div></article>';
+  });
+  return h+footNav();
+};
+var CHOICES=[["yes","Yes — I want to continue, wholeheartedly"],["yes_changes","Yes — if some things change"],["unsure","I’m not sure yet — I need more time"],["no","No — I don’t think we should continue"]];
+V.forward=function(){
+  if(!S) return needSession();
+  var n=names(), d=S.me.decision, done=S.me.decision_submitted, p=S.partner;
+  var h='<section class="card"><p class="eyebrow">Step 8 · Moving forward</p><h2 class="title">Where do you stand?</h2>'+
+  '<p class="muted">Answer for yourself. '+esc(n.partner)+' only sees this after you <b>both</b> choose to share your answer.</p>';
+  CHOICES.forEach(function(c){h+='<label class="choice"><input type="radio" name="f-choice" value="'+c[0]+'" data-decision="choice"'+(d.choice===c[0]?' checked':'')+(done?' disabled':'')+'><span>'+esc(c[1])+'</span></label>';});
+  [["change","What needs to change for me to feel good about this relationship?"],["willing","What I’m willing to do differently"],["need","What I need from you"]].forEach(function(f){
+    h+='<div class="field" style="margin-top:12px"><label class="lbl" for="f-'+f[0]+'">'+esc(f[1])+'</label><textarea id="f-'+f[0]+'" data-decision="'+f[0]+'"'+(done?' disabled':'')+'>'+esc(d[f[0]]||"")+'</textarea></div>';
+  });
+  h+= done?'<span class="badge ok">✓ You’ve shared your answer</span>':'<div class="row"><button class="btn" id="f-share">Share my answer with '+esc(n.partner)+'</button><span class="save" data-save></span></div>';
+  h+='</section>';
+  if(p.decision){
+    var pd=p.decision, lab=(CHOICES.filter(function(c){return c[0]===pd.choice;})[0]||[0,"(no choice selected)"])[1];
+    h+='<section class="card soft"><h3>'+esc(n.partner)+'’s answer</h3><p><b>'+esc(lab)+'</b></p>'+
+    [["change","What needs to change"],["willing","Willing to do differently"],["need","Needs from you"]].map(function(f){return '<p><span class="who">'+f[1]+'</span><span class="atext">'+(pd[f[0]]?esc(pd[f[0]]):'<span class="empty">—</span>')+'</span></p>';}).join("")+'</section>';
+  } else {
+    h+='<section class="card soft small">'+(p.decision_submitted?esc(n.partner)+' has shared their answer — it appears here once you share yours.':esc(n.partner)+' hasn’t shared their answer yet.')+'</section>';
+  }
+  if(!S.unlocked){ h+='<section class="card gold small">🔒 The shared 30-day plan opens once you’ve both submitted and agreed to share.</section>'; return h+footNav(); }
+  var pl=S.plan||{}, me=S.me.id, pid=p.id;
+  function fld(k,label,ph,type){return '<div class="field"><label class="lbl" for="p-'+k+'">'+esc(label)+'</label>'+(type?'<input type="'+type+'" id="p-'+k+'" data-plan="'+k+'" value="'+esc(pl[k]||"")+'" placeholder="'+esc(ph||"")+'">':'<textarea id="p-'+k+'" data-plan="'+k+'" placeholder="'+esc(ph||"")+'">'+esc(pl[k]||"")+'</textarea>')+'</div>';}
+  h+='<section class="card"><p class="eyebrow">Optional · shared</p><h3 class="serif" style="font-size:1.4rem">A mutual 30-day improvement plan</h3>'+
+  '<p class="muted small">Use this only if you both want to try a defined period of change. A plan is not a promise to stay; it’s a chance to see whether actions can match intentions. Both of you can edit this.</p>'+
+  fld("startDate","Start date","","date")+fld("checkinTime","Weekly check-in day / time","Example: Sundays at 6:00 PM","text")+
+  fld("intention","What are we trying to repair or learn in these 30 days?","One shared intention in plain language.")+
+  fld("practice_"+me,n.me+": one behavior I will practice","Observable and within your control.")+
+  fld("practice_"+pid,n.partner+": one behavior I will practice","Observable and within your control.")+
+  fld("sharedAgreement","One shared agreement","Example: pause a heated talk for 20 minutes, then return at a set time.")+
+  fld("supportRequest","What support will help us follow through?","")+
+  fld("safetyBoundary","A boundary for this period","What will not be acceptable while we try?")+
+  '<h3 style="margin-top:18px">Check-ins</h3>'+
+  [["day1","Day 1","Agree on the plan and how to pause conflict safely."],["day7","Day 7","What felt different? What got in the way?"],["day14","Day 14","What is each person owning without blame?"],["day21","Day 21","What needs to be adjusted, continued, or stopped?"],["day30","Day 30","Did actions create more safety, autonomy, trust, or understanding? What do we choose next?"]]
+  .map(function(w){return '<div class="week"><div><b>'+w[1]+'</b> <span class="small muted">'+esc(w[2])+'</span></div><textarea data-plan="'+w[0]+'" style="min-height:70px" placeholder="Shared notes"></textarea></div>';}).join("")+
+  '<p class="save small" data-save></p></section>';
+  // fill week values after (keeps markup simple)
+  setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll('textarea[data-plan^="day"]'),function(t){t.value=pl[t.dataset.plan]||"";});},0);
+  return h+footNav();
+};
+function needSession(){return '<section class="card"><h2 class="title">Start or join first</h2><p>Create a private session, or open the invite link you were texted.</p><button class="btn" data-go="connect">Go to Connect →</button></section>';}
+function lockedCard(){var n=names();return '<section class="card soft"><h2 class="title">🔒 Still private</h2><p>This opens when both of you have submitted <b>and</b> agreed to share.</p><ul class="status-list">'+
+  '<li><span class="status-dot'+(S.me.submitted?' on':'')+'"></span>You: '+(S.me.submitted?'submitted':'not submitted')+(S.me.consent?', agreed to share':'')+'</li>'+
+  '<li><span class="status-dot'+(S.partner.submitted?' on':'')+'"></span>'+esc(n.partner)+': '+(S.partner.submitted?'submitted':'not submitted')+(S.partner.consent?', agreed to share':'')+'</li></ul>'+
+  '<button class="btn" data-go="submit" style="margin-top:12px">Go to Submit →</button></section>';}
+
+/* ---------- render & bind ---------- */
+function render(){
+  renderNav();
+  $("view").innerHTML=V[step]();
+  lastSig=sig();
+  bind();
+}
+function bind(){
+  var view=$("view");
+  view.oninput=function(e){
+    var t=e.target, d=t.dataset;
+    if(d.answer){S.me.answers[d.answer]=t.value;queue("answers",d.answer,t.value);var n=answeredCount(S.me.answers);$("prog").style.width=(n/TOTAL*100)+"%";$("prog-label").textContent=n+" of "+TOTAL+" answered";}
+    else if(d.note){S.me.notes[d.note]=t.value;queue("notes",d.note,t.value);}
+    else if(d.shared){S.shared[d.shared]=t.value;queue("shared",d.shared,t.value);}
+    else if(d.plan){S.plan[d.plan]=t.value;queue("plan",d.plan,t.value);}
+    else if(d.decision&&t.type!=="radio"){S.me.decision[d.decision]=t.value;queue("decision",d.decision,t.value);}
+  };
+  view.onchange=function(e){
+    var t=e.target;
+    if(t.type==="radio"&&t.dataset.decision){S.me.decision.choice=t.value;queue("decision","choice",t.value);}
+    if(t.id==="r-filter"){sessionStorage.setItem("tbc_filter",t.value);render();}
+    if(t.id==="s-consent"){act(rpc("tbc_set",{p_token:token,p_action:"consent",p_value:t.checked}),t.checked?"You agreed to share.":"Sharing consent withdrawn.");}
+  };
+}
+document.addEventListener("click",function(e){
+  var el=e.target.closest("button,a"); if(!el) return; var d=el.dataset;
+  if(d.go){e.preventDefault();go(d.go);return;}
+  if(d.copy){copy(d.copy);return;}
+  if(d.mic){mic(d.mic,el);return;}
+  if(d.accept){act(rpc("tbc_agreement",{p_token:token,p_action:"accept",p_id:d.accept}),"Accepted.");return;}
+  if(d.withdraw){if(confirm("Withdraw this proposal?"))act(rpc("tbc_agreement",{p_token:token,p_action:"withdraw",p_id:d.withdraw}),"Withdrawn.");return;}
+  if(d.revise){var b=$("rv-"+d.revise);b.hidden=!b.hidden;return;}
+  if(d.revsave){var tx=document.querySelector('[data-revtext="'+d.revsave+'"]').value;act(rpc("tbc_agreement",{p_token:token,p_action:"revise",p_id:d.revsave,p_body:tx}),"Revision proposed — waiting for both to accept.");return;}
+  switch(el.id){
+    case "c-create": create(); break;
+    case "c-forget": if(confirm("Sign out on this device? Make sure you saved your private link first.")){localStorage.removeItem("tbc_token");token=null;S=null;go("welcome");} break;
+    case "c-share": navigator.share({title:"Together by Choice",text:"Your private link for our questionnaire:",url:localStorage.getItem("tbc_partner_link_"+S.me.id)}).catch(function(){}); break;
+    case "s-submit":
+      var left=TOTAL-answeredCount(S.me.answers);
+      if(confirm((left?left+" questions are still blank. ":"")+"Submit now? Your answers will be locked."))
+        flush().then(function(){act(rpc("tbc_set",{p_token:token,p_action:"submit"}),"Submitted. Now choose whether to share.");});
+      break;
+    case "a-propose": var v=$("a-new").value.trim(); if(!v){toast("Write the agreement first.");break;} act(rpc("tbc_agreement",{p_token:token,p_action:"propose",p_body:v}),"Proposed — waiting for your partner."); break;
+    case "f-share":
+      if(!S.me.decision.choice){toast("Choose where you stand first.");break;}
+      if(confirm("Share your answer? It will be locked, and revealed once you’ve both shared."))
+        flush().then(function(){act(rpc("tbc_set",{p_token:token,p_action:"decision"}),"Shared.");});
+      break;
+  }
+});
+function act(p,msg){p.then(load).then(function(){render();if(msg)toast(msg);}).catch(function(e){toast(e.message);});}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Copied.");}).catch(function(){prompt("Copy this:",t);});}
+function create(){
+  var me=$("c-me").value.trim(), pa=$("c-partner").value.trim();
+  if(!me||!pa){toast("Add both first names.");return;}
+  $("c-create").disabled=true;
+  rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa}).then(function(r){
+    token=r.my_token; localStorage.setItem("tbc_token",token);
+    return load().then(function(){localStorage.setItem("tbc_partner_link_"+S.me.id,linkFor(r.partner_token));});
+  }).then(function(){go("connect");toast("Session created. Now text the invite.");})
+  .catch(function(e){toast("Couldn’t create session: "+e.message);$("c-create").disabled=false;});
+}
+function mic(k,btn){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR) return;
+  if(recognition){recognition.stop();return;}
+  recognition=new SR(); recognition.lang=navigator.language||"en-US"; recognition.interimResults=false;
+  btn.classList.add("on"); btn.textContent="Listening… tap to stop";
+  recognition.onresult=function(ev){var tr=ev.results[0][0].transcript.trim(),t=$(k);t.value=t.value?t.value.trim()+" "+tr:tr;t.dispatchEvent(new Event("input",{bubbles:true}));};
+  recognition.onerror=function(ev){if(ev.error!=="aborted")toast("Dictation unavailable here — use your keyboard’s mic instead.");};
+  recognition.onend=function(){btn.classList.remove("on");btn.textContent="🎤 Dictate";recognition=null;};
+  try{recognition.start();}catch(e){}
+}
+
+/* ---------- live sync ---------- */
+function sig(){
+  if(!S) return "";
+  var p=S.partner;
+  var base=[step,S.unlocked,S.me.submitted,S.me.consent,p.joined,p.submitted,p.consent,p.decision_submitted,!!p.decision];
+  if(step==="submit"||step==="connect") base.push(p.answered);
+  if(step==="discuss") base.push(JSON.stringify(S.shared));
+  if(step==="agree") base.push(JSON.stringify(S.agreements));
+  if(step==="forward") base.push(JSON.stringify(S.plan));
+  return JSON.stringify(base);
+}
+function poll(){
+  if(!token||document.hidden) return;
+  var a=document.activeElement, typing=a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"||a.tagName==="SELECT");
+  load().then(function(){
+    if(step==="answer"){renderNav();return;}
+    if(sig()!==lastSig&&!typing){var y=window.scrollY;render();window.scrollTo(0,y);} else renderNav();
+  }).catch(function(){});
+}
+setInterval(poll,7000);
+document.addEventListener("visibilitychange",function(){if(document.hidden)flush(true);else poll();});
+window.addEventListener("pagehide",function(){flush(true);});
+
+/* ---------- boot ---------- */
+function boot(){
+  var h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("t")){token=h.get("t");localStorage.setItem("tbc_token",token);} else token=localStorage.getItem("tbc_token");
+  var want=h.get("s");
+  if(!token){step=want==="connect"?"connect":"welcome";render();return;}
+  $("view").innerHTML='<section class="card">Opening your private session…</section>';
+  load().then(function(){
+    step = STEPS.some(function(s){return s.id===want;}) ? want : (S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome"));
+    render();
+  }).catch(function(e){step="welcome";render();if(!/invalid/.test(e.message))toast("Couldn’t connect: "+e.message);});
+}
+boot();
+})();
+</script>
+</body>
+</html>
