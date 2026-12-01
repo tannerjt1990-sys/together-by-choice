@@ -256,9 +256,7 @@ var DISCUSS = [
 ];
 
 var STEPS = [
- {id:"welcome",label:"Welcome"},{id:"connect",label:"Connect"},{id:"answer",label:"Questions"},
- {id:"submit",label:"Submit"},{id:"review",label:"Review"},{id:"discuss",label:"Discuss"},
- {id:"agree",label:"Agreements"},{id:"forward",label:"Moving forward"}
+ {id:"welcome",label:"Welcome"},{id:"connect",label:"Connect"},{id:"write",label:"Write"},{id:"together",label:"Together"}
 ];
 
 var token = null, link = null, S = null, step = "welcome", hiddenAt = 0;
@@ -329,7 +327,7 @@ function isLocked(id){
   if(id==="welcome") return false;
   if(id==="connect") return !S && !!link;
   if(!S) return true;
-  if(id==="review"||id==="discuss"||id==="agree") return !S.unlocked;
+  if(id==="together") return !S.unlocked;
   return false;
 }
 function renderNav(){
@@ -357,24 +355,16 @@ function footNav(){
 var V = {};
 V.welcome=function(){
   var n=S?esc(names().me)+" and "+esc(names().partner):"the two of you";
-  return '<section class="card soft"><p class="eyebrow">Welcome</p><h1 class="hero">Relationship alignment &amp; autonomy</h1>'+
-  '<p class="lede">A private way for '+n+' to put feelings into words, separately first, then decide together what is worth talking through.</p>'+
-  '<div class="principles"><div class="principle"><b>Equal voice</b><span>You answer the same questions independently, without interruption.</span></div>'+
-  '<div class="principle"><b>Consent-led sharing</b><span>Answers unlock only after both people submit and actively agree to share.</span></div>'+
-  '<div class="principle"><b>No verdict</b><span>This does not score the relationship or decide what either of you should do.</span></div></div></section>'+
-  '<section class="card"><h2 class="title">Why we’re doing this</h2>'+
-  '<p>We want to understand each other better, protect each person’s autonomy inside the relationship, name our differences honestly, build agreements we both actually choose — and decide, with clear eyes, whether we are good for each other and genuinely willing to make this work.</p>'+
-  '<p class="muted" style="margin:0">Take your time. Say what is true for you. There are no “right” answers here.</p></section>'+
+  return '<section class="card soft"><p class="eyebrow">Welcome</p><h1 class="hero">Say how you really feel</h1>'+
+  '<p class="lede">A private notebook for '+n+'. Each of you writes how you feel, separately. Then you share, and let an AI chat help you understand each other.</p></section>'+
   '<section class="card"><h3>How it works</h3><ol class="flow">'+
-  '<li><b>Connect</b> — one person starts a private session and texts the other an invite link.</li>'+
-  '<li><b>Answer separately</b> — the same '+TOTAL+' questions. Type or use your phone keyboard’s mic to dictate. Everything saves automatically.</li>'+
-  '<li><b>Submit</b> — each person submits and chooses whether to share. Nothing is visible until <i>both</i> do.</li>'+
-  '<li><b>Review</b> — read each other’s answers side by side and jot private notes before you meet.</li>'+
-  '<li><b>Discuss</b> — a guided conversation through similarities, differences, needs, expectations and solutions.</li>'+
-  '<li><b>Agreements</b> — propose, accept, or revise mutual commitments.</li>'+
-  '<li><b>Moving forward</b> — each person privately says where they stand, plus an optional 30-day plan.</li></ol></section>'+
-  '<section class="card gold small"><b>Privacy:</b> each person gets their own private link — that link <i>is</i> your key, so don’t share yours. Your answers are stored on a secured server and the site will not show them to anyone else until both of you submit and consent. No accounts, no passwords.</section>'+
-  '<div class="nav-foot"><span></span><button class="btn" data-go="'+(S?"answer":"connect")+'">'+(S?"Continue →":"Get started →")+'</button></div>';
+  '<li><b>Connect</b>: one person starts and texts the other a private invite.</li>'+
+  '<li><b>Write for 30 minutes</b>: each of you types or talks into your own notebook. Say whatever you need to say. Your partner can’t see it.</li>'+
+  '<li><b>Share</b>: when you’re done, tap Share. Nothing shows until you <i>both</i> share.</li>'+
+  '<li><b>Together</b>: read both, then tap <b>Copy for my chat</b> and paste it into Claude or ChatGPT. Your chat explains your feelings in a way your partner can understand, and helps you understand theirs.</li>'+
+  '<li><b>Next round</b>: whenever you need to talk again, start a new round.</li></ol></section>'+
+  '<section class="card gold small"><b>Privacy:</b> your link plus your password are your key. Keep both to yourself. What you write stays private until both of you choose to share.</section>'+
+  '<div class="nav-foot"><span></span><button class="btn" data-go="'+(S?"write":"connect")+'">'+(S?"Continue →":"Get started →")+'</button></div>';
 };
 V.connect=function(){
   if(!S){
@@ -530,6 +520,78 @@ V.forward=function(){
   setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll('textarea[data-plan^="day"]'),function(t){t.value=pl[t.dataset.plan]||"";});},0);
   return h+footNav();
 };
+
+var TIMER_MIN=30;
+function timerKey(){return "tbc_timer_"+(S?S.me.id:"x");}
+function timerLeft(){var t=+localStorage.getItem(timerKey())||0;if(!t)return null;return Math.max(0,TIMER_MIN*60000-(Date.now()-t));}
+function fmt(ms){var sec=Math.ceil(ms/1000),m=Math.floor(sec/60),r=sec%60;return m+":"+String(r).padStart(2,"0");}
+function writeStatus(){
+  var n=names(),p=S.partner,me=S.me;
+  if(S.unlocked) return '<b>You’ve both shared.</b> <button class="btn small" data-go="together">Go to Together →</button>';
+  if(me.submitted) return p.submitted?'Waiting for '+esc(n.partner)+' to finish sharing…':'✓ You shared. Waiting for '+esc(n.partner)+' to finish writing and share.';
+  if(!p.joined) return esc(n.partner)+' hasn’t opened the invite yet.';
+  if(p.submitted) return esc(n.partner)+' has shared. Take your time; share when you’re ready.';
+  return p.answered?esc(n.partner)+' is writing.':esc(n.partner)+' hasn’t started writing yet.';
+}
+V.write=function(){
+  if(!S) return needSession();
+  var me=S.me, done=me.submitted, hasSpeech=!!(window.SpeechRecognition||window.webkitSpeechRecognition), left=timerLeft();
+  var h='<section class="card soft"><p class="eyebrow">Your private notebook</p><h2 class="title">How do you feel?</h2>'+
+  '<p style="margin:0">Write or talk (tap 🎤 on your keyboard). Say what’s on your heart: what hurts, what you need, what you’re afraid of, what you love. It saves automatically. '+esc(names().partner)+' can’t see it until you both share.</p></section>';
+  h+='<section class="card" style="position:sticky;top:58px;z-index:3;padding:12px 16px"><div class="row" style="justify-content:space-between;align-items:center">'+
+     '<b class="serif" id="w-timer">'+(done?'Shared':(left===null?TIMER_MIN+':00':(left>0?fmt(left):'Time’s up')))+'</b>'+
+     (done?'':(left===null?'<button class="btn small" id="w-start">Start 30-minute timer</button>':'<span class="save small" data-save>Autosave on</span>'))+'</div></section>';
+  h+='<section class="card"><textarea id="entry" data-entry="entry" style="min-height:55vh" placeholder="Start anywhere. “Right now I feel…”"'+(done?' disabled':'')+'>'+esc(me.answers.entry||"")+'</textarea>'+
+     (hasSpeech&&!done?'<div class="tools"><span class="save small" data-save>Saves automatically</span><button class="mic" data-mic="entry">🎤 Dictate</button></div>':'')+'</section>';
+  h+='<section class="card soft small" id="w-status">'+writeStatus()+'</section>';
+  if(!done) h+='<section class="card"><h3>Done writing?</h3><p class="small muted">Sharing locks your entry. '+esc(names().partner)+' sees it only after they share too.</p><button class="btn" id="w-share">Share my entry</button></section>';
+  return h+footNav();
+};
+function chatPrompt(mine){
+  var n=names(), a=String(S.me.answers.entry||"").trim(), b=String((S.partner.answers||{}).entry||"").trim();
+  var intro = mine
+   ? "I'm "+n.me+". My partner "+n.partner+" and I each spent 30 minutes privately writing how we feel. Please act as MY chat: speak up for me, but stay fair and kind to "+n.partner+".\n\n"+
+     "Please do this:\n1. Explain to "+n.partner+" how I really feel, in plain, warm words they can understand. Help them see what's underneath (my hurts, needs, and fears), not just what I said.\n"+
+     "2. Help ME understand how "+n.partner+" feels, the same way. What are they really asking for?\n"+
+     "3. Point out where we actually agree or want the same thing.\n"+
+     "4. Suggest 2 or 3 small, specific things we could try this week to move forward.\n"+
+     "5. Ask us 1 or 2 questions that would help us understand each other better.\n\nDon't take sides, don't blame, and don't judge. Keep it simple and easy to read. We'll read your answer together."
+   : n.me+" and "+n.partner+" are a couple. Each of us spent 30 minutes privately writing how we feel. Please act as a calm, fair go-between who doesn't take sides.\n\n"+
+     "Please do this:\n1. Explain "+n.me+"'s feelings to "+n.partner+" in plain, warm words they can understand, including what's underneath.\n"+
+     "2. Explain "+n.partner+"'s feelings to "+n.me+" the same way.\n3. Point out where we actually agree or want the same thing.\n"+
+     "4. Suggest 2 or 3 small, specific things we could try this week.\n5. Ask us 1 or 2 questions that would help us understand each other better.\n\nDon't blame or judge. Keep it simple and easy to read.";
+  return intro+"\n\n--- What "+n.me+" wrote ---\n"+(a||"(nothing written)")+"\n\n--- What "+n.partner+" wrote ---\n"+(b||"(nothing written)");
+}
+V.together=function(){
+  if(!S) return needSession();
+  if(!S.unlocked) return '<section class="card soft"><h2 class="title">🔒 Not yet</h2><p>This opens when you’ve <b>both</b> shared your entries.</p><p class="small">'+writeStatus()+'</p><button class="btn" data-go="write">Go to my notebook →</button></section>'+footNav();
+  var n=names(), sh=S.shared||{};
+  var h='<section class="card soft"><p class="eyebrow">Together</p><h2 class="title">Read with an open heart</h2><p style="margin:0">You’re reading feelings, not evidence. Read slowly. Then let your chat help put it into words you both understand.</p></section>';
+  h+='<section class="card"><h3>'+esc(n.partner)+' wrote</h3><p class="atext" style="white-space:pre-wrap">'+(esc((S.partner.answers||{}).entry||"")||'<span class="empty">Nothing written</span>')+'</p></section>';
+  h+='<section class="card"><h3>You wrote</h3><p class="atext" style="white-space:pre-wrap">'+(esc(S.me.answers.entry||"")||'<span class="empty">Nothing written</span>')+'</p></section>';
+  h+='<section class="card gold"><h3>Bring it to your chat</h3><ol class="flow small"><li>Tap a button below. It copies both entries plus instructions.</li><li>Open Claude or ChatGPT, start a new chat, and paste.</li><li>Read the answer together. Each of you can use your own chat if you like.</li></ol>'+
+     '<div class="row" style="margin-top:10px"><button class="btn" id="t-copy-mine">Copy for my chat</button><button class="btn ghost" id="t-copy-both">Copy for one shared chat</button></div>'+
+     '<p class="small muted" style="margin:10px 0 0">“My chat” speaks up for you. “Shared chat” stays neutral.</p></section>';
+  h+='<section class="card"><h3>Our notes</h3><p class="small muted">Both of you can see and edit this. Jot down what you learned and what you’ll try.</p><textarea data-shared="notes" placeholder="What we understand now, what we’ll try this week…">'+esc(sh.notes||"")+'</textarea><p class="save small" data-save></p></section>';
+  var nx=sh.next_round, by=sh.next_round_by;
+  if(nx && by!==S.me.id) h+='<section class="card ok"><h3>'+esc(n.partner)+' started a new round</h3><p class="small">Join it with your same password.</p><button class="btn" id="t-join">Join new round →</button></section>';
+  else if(nx) h+='<section class="card ok small">You started a new round. <button class="btn small" id="t-go-new">Open it →</button></section>';
+  else h+='<section class="card"><h3>Need to talk again?</h3><p class="small muted">Start a fresh round with a blank notebook for both of you. This round stays saved.</p><button class="btn ghost" id="t-new">Start a new round</button></section>';
+  return h+footNav();
+};
+function newRound(){
+  var pw=prompt("Type your password to start a new round (use the same one):"); if(!pw) return;
+  if(pw.length<4){toast("Password must be at least 4 characters.");return;}
+  var me=names().me, pa=names().partner, oldLink=link, myId=S.me.id;
+  toPin(pw).then(function(code){return rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa,p_pin:code});}).then(function(r){
+    localStorage.setItem("tbc_next_"+oldLink,r.my_link);
+    return rpc("tbc_shared_save",{p_token:token,p_kind:"shared",p_patch:{next_round:r.partner_link,next_round_by:myId}}).then(function(){
+      localStorage.setItem("tbc_link",r.my_link);
+      sessionStorage.setItem("tbc_key",r.key);
+      location.hash="t="+r.my_link+"&s=write";
+    });
+  }).catch(function(e){toast("Couldn’t start a new round: "+pwMsg(e.message));});
+}
 function pinFields(){
   return '<div class="field"><label class="lbl" for="pin1">Create your password</label><input id="pin1" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password" placeholder="At least 4 characters"></div>'+
          '<div class="field"><label class="lbl" for="pin2">Type it again</label><input id="pin2" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"></div>'+
@@ -542,7 +604,7 @@ function readNewPin(){
   if(a!==b){toast("The two passwords don’t match. Tap “Show password” to check.");return null;}
   return a;
 }
-var linkInfo=null, confirmedName=false;
+var linkInfo=null, confirmedName=!!sessionStorage.getItem("tbc_iam");
 V.pin=function(){
   if(!linkInfo) return '<section class="card">Checking your link…</section>';
   if(linkInfo.error) return '<section class="card"><h2 class="title">This link isn’t valid</h2><p>Ask for a fresh invite, or start your own session.</p><button class="btn" id="c-forget">Start over</button></section>';
@@ -570,7 +632,7 @@ function unlock(pw){
     token=r.key; sessionStorage.setItem("tbc_key",token); localStorage.setItem("tbc_link",link);
     return load().then(function(){
       var h=new URLSearchParams(location.hash.slice(1)).get("s");
-      go(V[h]&&h!=="pin"?h:(S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome")));
+      go(V[h]&&h!=="pin"&&STEPS.some(function(x){return x.id===h;})?h:(S.unlocked?"together":"write"));
     });
   }).catch(function(e){toast(e.message);});
 }
@@ -585,7 +647,7 @@ function needSession(){return '<section class="card"><h2 class="title">Start or 
 function lockedCard(){var n=names();return '<section class="card soft"><h2 class="title">🔒 Still private</h2><p>This opens when both of you have submitted <b>and</b> agreed to share.</p><ul class="status-list">'+
   '<li><span class="status-dot'+(S.me.submitted?' on':'')+'"></span>You: '+(S.me.submitted?'submitted':'not submitted')+(S.me.consent?', agreed to share':'')+'</li>'+
   '<li><span class="status-dot'+(S.partner.submitted?' on':'')+'"></span>'+esc(n.partner)+': '+(S.partner.submitted?'submitted':'not submitted')+(S.partner.consent?', agreed to share':'')+'</li></ul>'+
-  '<button class="btn" data-go="submit" style="margin-top:12px">Go to Submit →</button></section>';}
+  '<button class="btn" data-go="write" style="margin-top:12px">Go to my notebook →</button></section>';}
 
 /* ---------- render & bind ---------- */
 function render(){
@@ -598,7 +660,8 @@ function bind(){
   var view=$("view");
   view.oninput=function(e){
     var t=e.target, d=t.dataset;
-    if(d.answer){S.me.answers[d.answer]=t.value;queue("answers",d.answer,t.value);var n=answeredCount(S.me.answers);$("prog").style.width=(n/TOTAL*100)+"%";$("prog-label").textContent=n+" of "+TOTAL+" answered";}
+    if(d.entry){S.me.answers[d.entry]=t.value;queue("answers",d.entry,t.value);}
+    else if(d.answer){S.me.answers[d.answer]=t.value;queue("answers",d.answer,t.value);var n=answeredCount(S.me.answers);$("prog").style.width=(n/TOTAL*100)+"%";$("prog-label").textContent=n+" of "+TOTAL+" answered";}
     else if(d.note){S.me.notes[d.note]=t.value;queue("notes",d.note,t.value);}
     else if(d.shared){S.shared[d.shared]=t.value;queue("shared",d.shared,t.value);}
     else if(d.plan){S.plan[d.plan]=t.value;queue("plan",d.plan,t.value);}
@@ -626,6 +689,18 @@ document.addEventListener("click",function(e){
     case "lock-btn": lockNow(); break;
     case "pin-go": unlock($("pin-in").value.trim()); break;
     case "pin-set": var np=readNewPin(); if(np) unlock(np); break;
+    case "w-start": localStorage.setItem(timerKey(),String(Date.now())); render(); break;
+    case "w-share":
+      if(!String(S.me.answers.entry||"").trim()){toast("Write something first.");break;}
+      if(confirm("Share your entry? It will be locked. "+names().partner+" sees it only after they share too."))
+        flush().then(function(){return rpc("tbc_set",{p_token:token,p_action:"submit"});}).then(function(){return rpc("tbc_set",{p_token:token,p_action:"consent",p_value:true});})
+        .then(load).then(function(){go(S.unlocked?"together":"write");toast(S.unlocked?"You’ve both shared.":"Shared. Waiting for "+names().partner+".");}).catch(function(e){toast(e.message);});
+      break;
+    case "t-copy-mine": copy(chatPrompt(true)); break;
+    case "t-copy-both": copy(chatPrompt(false)); break;
+    case "t-new": newRound(); break;
+    case "t-go-new": var nl=localStorage.getItem("tbc_next_"+link); if(nl){localStorage.setItem("tbc_link",nl);location.hash="t="+nl+"&s=write";} break;
+    case "t-join": sessionStorage.setItem("tbc_iam","1"); localStorage.setItem("tbc_link",S.shared.next_round); sessionStorage.removeItem("tbc_key"); location.hash="t="+S.shared.next_round; break;
     case "pin-iam": confirmedName=true; render(); var f=$("pin1"); if(f) f.focus(); break;
     case "pin-notme":
       var mine=localStorage.getItem("tbc_link");
@@ -636,7 +711,7 @@ document.addEventListener("click",function(e){
       if(confirm("Reset your password?\n\nTo protect your privacy, this also ERASES your own answers and private notes, so nobody can reset your password to read them. You’ll create a new password and start the questions fresh.\n\nYour partner’s answers are not touched."))
         rpc("tbc_reset_password",{p_link:link}).then(function(r){ if(r&&r.error){toast(r.error);return;} confirmedName=true; showPin(); toast("Password cleared. Create a new one."); }).catch(function(e){toast(e.message);});
       break;
-    case "c-share": navigator.share({title:"Together by Choice",text:"Your private link for our questionnaire:",url:localStorage.getItem("tbc_partner_link_"+S.me.id)}).catch(function(){}); break;
+    case "c-share": navigator.share({title:"Together by Choice",text:"Your private link for our notebook:",url:localStorage.getItem("tbc_partner_link_"+S.me.id)}).catch(function(){}); break;
     case "s-submit":
       var left=TOTAL-answeredCount(S.me.answers);
       if(confirm((left?left+" questions are still blank. ":"")+"Submit now? Your answers will be locked."))
@@ -651,7 +726,7 @@ document.addEventListener("click",function(e){
   }
 });
 function act(p,msg){p.then(load).then(function(){render();if(msg)toast(msg);}).catch(function(e){toast(e.message);});}
-function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Copied.");}).catch(function(){prompt("Copy this:",t);});}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast(t.length>300?"Copied! Now open your chat app and paste.":"Copied.");}).catch(function(){prompt("Copy this:",t);});}
 function create(){
   var me=$("c-me").value.trim(), pa=$("c-partner").value.trim();
   if(!me||!pa){toast("Add both first names.");return;}
@@ -680,7 +755,7 @@ function sig(){
   if(!S) return "";
   var p=S.partner;
   var base=[step,S.unlocked,S.me.submitted,S.me.consent,p.joined,p.submitted,p.consent,p.decision_submitted,!!p.decision];
-  if(step==="submit"||step==="connect") base.push(p.answered);
+  if(step==="connect"||step==="together") base.push(p.answered,JSON.stringify(S.shared&&S.shared.next_round||""));
   if(step==="discuss") base.push(JSON.stringify(S.shared));
   if(step==="agree") base.push(JSON.stringify(S.agreements));
   if(step==="forward") base.push(JSON.stringify(S.plan));
@@ -690,11 +765,18 @@ function poll(){
   if(!token||document.hidden) return;
   var a=document.activeElement, typing=a&&(a.tagName==="TEXTAREA"||a.tagName==="INPUT"||a.tagName==="SELECT");
   load().then(function(){
-    if(step==="answer"){renderNav();return;}
+    if(step==="write"){var ws=$("w-status");if(ws)ws.innerHTML=writeStatus();renderNav();return;}
     if(sig()!==lastSig&&!typing){var y=window.scrollY;render();window.scrollTo(0,y);} else renderNav();
   }).catch(function(){});
 }
 setInterval(poll,7000);
+var timesUpShown=false;
+setInterval(function(){
+  var el=$("w-timer"); if(!el||step!=="write"||!S||S.me.submitted) return;
+  var left=timerLeft(); if(left===null) return;
+  el.textContent = left>0 ? fmt(left) : "Time’s up";
+  if(left<=0 && !timesUpShown){timesUpShown=true; toast("30 minutes are up. Finish your thought, then tap Share."); if(navigator.vibrate) navigator.vibrate(300);}
+},1000);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){hiddenAt=Date.now();flush(true);}
   else if(token && hiddenAt && Date.now()-hiddenAt>10*60*1000){lockNow(true);}
@@ -718,7 +800,7 @@ function boot(){
   if(!token){showPin();return;}
   $("view").innerHTML='<section class="card">Opening your private session…</section>';
   load().then(function(){
-    step = STEPS.some(function(s){return s.id===want;}) ? want : (S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome"));
+    step = STEPS.some(function(s){return s.id===want;}) ? want : (S.unlocked?"together":"write");
     render();
   }).catch(function(e){if(!/session expired/.test(e.message)){step="welcome";render();toast("Couldn’t connect: "+e.message);}});
 }
