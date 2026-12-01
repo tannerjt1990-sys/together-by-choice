@@ -278,6 +278,14 @@ function rpc(fn,args,keepalive){
     if(!r.ok){var m=t;try{m=JSON.parse(t).message||t;}catch(e){} throw new Error(m);}
     return t?JSON.parse(t):null;});});
 }
+function toPin(pw){
+  var data=new TextEncoder().encode("tbc-pw:"+pw);
+  return crypto.subtle.digest("SHA-256",data).then(function(h){
+    var v=new DataView(h), n=(v.getUint32(0)*4294967296+v.getUint32(4))%1000000;
+    return String(n).padStart(6,"0");
+  });
+}
+function pwMsg(m){return String(m||"").replace(/PINs?/g,"password").replace(/must be 6 digits/,"must be at least 4 characters");}
 function linkFor(t){return location.origin+location.pathname+"#t="+t;}
 function names(){return {me:(S&&S.me.name)||"You",partner:(S&&S.partner.name)||"Your partner"};}
 function answeredCount(a){return Object.keys(a||{}).filter(function(k){return String(a[k]||"").trim().length>0;}).length;}
@@ -548,16 +556,17 @@ V.pin=function(){
     '<input id="pin-in" data-pw type="password" maxlength="72" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" style="max-width:260px;text-align:center;font-size:1.2rem;margin:6px auto 6px;display:block">'+
     '<div style="display:flex;justify-content:center"><label class="small" style="display:flex;align-items:center;gap:8px;margin:4px 0 12px"><input type="checkbox" data-showpw style="width:auto;margin:0"> Show password</label></div>'+
     '<button class="btn" id="pin-go">Unlock</button>'+
-    '<p style="margin-top:16px"><button class="btn ghost small" id="pin-forgot">Forgot password?</button></p>'+
+    '<p class="small muted" style="margin-top:16px">Forgot it? For privacy there’s no reset. Start a new session together and send a fresh invite.</p>'+
     '<p class="small muted" style="margin:16px 0 0">Not '+(nm||"this person")+'? <button class="btn ghost small" id="pin-notme">This isn’t my link</button></p></section>';
 };
 function showPin(){
   S=null; step="pin"; linkInfo=null; render();
   rpc("tbc_link_status",{p_link:link}).then(function(r){linkInfo=r;render();var i=$("pin-in")||$("pin1");if(i)i.focus();}).catch(function(e){toast(e.message);});
 }
-function unlock(pin){
-  rpc("tbc_unlock",{p_link:link,p_pin:pin}).then(function(r){
-    if(r.error){toast(r.error);var i=$("pin-in");if(i){i.value="";i.focus();}return;}
+function unlock(pw){
+  if(!pw||pw.length<4){toast("Password must be at least 4 characters.");return;}
+  toPin(pw).then(function(pin){return rpc("tbc_unlock",{p_link:link,p_pin:pin});}).then(function(r){
+    if(r.error){toast(pwMsg(r.error));var i=$("pin-in");if(i){i.value="";i.focus();}return;}
     token=r.key; sessionStorage.setItem("tbc_key",token); localStorage.setItem("tbc_link",link);
     return load().then(function(){
       var h=new URLSearchParams(location.hash.slice(1)).get("s");
@@ -648,7 +657,7 @@ function create(){
   if(!me||!pa){toast("Add both first names.");return;}
   var pin=readNewPin(); if(!pin) return;
   $("c-create").disabled=true;
-  rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa,p_pin:pin}).then(function(r){
+  toPin(pin).then(function(code){return rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa,p_pin:code});}).then(function(r){
     token=r.key; sessionStorage.setItem("tbc_key",token);
     link=r.my_link; localStorage.setItem("tbc_link",link);
     return load().then(function(){localStorage.setItem("tbc_partner_link_"+S.me.id,linkFor(r.partner_link));});
