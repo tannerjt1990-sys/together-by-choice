@@ -591,6 +591,11 @@ function boot(){
     render();
   }).catch(function(e){step="welcome";render();if(!/invalid/.test(e.message))toast("Couldn’t connect: "+e.message);});
 }
+window.addEventListener("hashchange",function(){
+  var h=new URLSearchParams(location.hash.slice(1));
+  if(h.get("t")&&h.get("t")!==token){location.reload();return;}
+  var s=h.get("s"); if(s&&s!==step&&V[s]){step=s;render();window.scrollTo(0,0);}
+});
 boot();
 })();
 </script>
