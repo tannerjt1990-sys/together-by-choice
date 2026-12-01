@@ -6,6 +6,13 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#f7ece9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Together">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
 <title>Together by Choice — Relationship Autonomy &amp; Alignment</title>
 <style>
 :root{
@@ -124,7 +131,10 @@ footer{padding:0 0 30px;text-align:center;color:var(--muted);font-size:.85rem}
 <body>
 <header class="top shell">
   <p class="eyebrow">Together by Choice</p>
-  <p class="brand">Relationship Autonomy &amp; Alignment<small id="who-line"></small></p>
+  <div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start">
+    <p class="brand">Relationship Autonomy &amp; Alignment<small id="who-line"></small></p>
+    <button class="btn ghost small" id="lock-btn" hidden>🔒 Lock</button>
+  </div>
 </header>
 <nav class="steps" aria-label="Steps"><div class="shell steps-row" id="steps"></div></nav>
 <main class="shell" id="view" tabindex="-1"></main>
@@ -222,7 +232,8 @@ var STEPS = [
  {id:"agree",label:"Agreements"},{id:"forward",label:"Moving forward"}
 ];
 
-var token = null, S = null, step = "welcome";
+var token = null, link = null, S = null, step = "welcome", hiddenAt = 0;
+var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
 var pending = {answers:{},notes:{},decision:{},shared:{},plan:{}};
 var saveTimer = null, lastSig = "", recognition = null;
 
@@ -254,7 +265,7 @@ function applyPending(){
 function load(){
   if(!token) return Promise.resolve();
   return rpc("tbc_state",{p_token:token}).then(function(d){S=d;applyPending();}).catch(function(e){
-    if(/invalid link/.test(e.message)){localStorage.removeItem("tbc_token");token=null;S=null;toast("That private link isn’t valid. Start a new session or ask for a fresh link.");}
+    if(/session expired/.test(e.message)){lockNow(true);}
     throw e;
   });
 }
@@ -278,7 +289,8 @@ function flush(keepalive){
 
 /* ---------- nav ---------- */
 function isLocked(id){
-  if(id==="welcome"||id==="connect") return false;
+  if(id==="welcome") return false;
+  if(id==="connect") return !S && !!link;
   if(!S) return true;
   if(id==="review"||id==="discuss"||id==="agree") return !S.unlocked;
   return false;
@@ -289,10 +301,12 @@ function renderNav(){
   }).join("");
   var cur=$("steps").querySelector('[aria-current]'); if(cur&&cur.scrollIntoView) cur.scrollIntoView({block:"nearest",inline:"center"});
   $("who-line").textContent = S ? ("Signed in privately as "+names().me+" · with "+names().partner) : "";
+  $("lock-btn").hidden = !S;
 }
 function go(id){
   if(pending && Object.keys(pending.answers).length) flush();
-  step=id; location.hash = token ? ("t="+token+"&s="+id) : ("s="+id);
+  if(!S && link && id!=="welcome") id="pin";
+  step=id; location.hash = link ? ("t="+link+"&s="+id) : ("s="+id);
   render(); window.scrollTo(0,0);
 }
 function footNav(){
@@ -331,8 +345,9 @@ V.connect=function(){
     '<p class="muted">This creates two private links: one for you, one for your partner. You’ll text them theirs.</p>'+
     '<div class="field"><label class="lbl" for="c-me">Your first name</label><input id="c-me" type="text" autocomplete="given-name" maxlength="60"></div>'+
     '<div class="field"><label class="lbl" for="c-partner">Your partner’s first name</label><input id="c-partner" type="text" maxlength="60"></div>'+
+    pinFields()+
     '<button class="btn" id="c-create">Create private session</button></section>'+
-    '<section class="card soft small"><b>Got an invite?</b> Just open the link from the text message — you’ll land right in your own private questionnaire.</section>'+footNav();
+    '<section class="card soft small"><b>Got an invite?</b> Just open the link from the text message — you’ll create your own PIN and land in your own private questionnaire.</section>'+footNav();
   }
   var n=names(), pl=localStorage.getItem("tbc_partner_link_"+S.me.id);
   var msg="Hey "+n.partner+" ❤️ Here’s your private link for our Together by Choice questionnaire. Answer on your own time — nothing is shared until we both submit and agree. "+(pl||"");
@@ -341,10 +356,11 @@ V.connect=function(){
   '<ul class="status-list"><li><span class="status-dot on"></span>'+esc(n.me)+' — that’s you</li>'+
   '<li><span class="status-dot'+(p.joined?' on':'')+'"></span>'+esc(n.partner)+' — '+(p.joined?'has opened their invite':'hasn’t opened the invite yet')+'</li></ul></section>'+
   (pl?'<section class="card soft"><h3>Invite '+esc(n.partner)+'</h3><p class="small muted">This link is only for '+esc(n.partner)+'.</p><div class="linkbox">'+esc(pl)+'</div>'+
-   '<div class="row" style="margin-top:12px"><a class="btn" href="sms:?&body='+encodeURIComponent(msg)+'">Text the invite</a>'+
+   '<div class="row" style="margin-top:12px"><a class="btn" href="sms:'+(IOS?'&':'?')+'body='+encodeURIComponent(msg)+'">Text the invite</a>'+
    '<button class="btn ghost" data-copy="'+esc(pl)+'">Copy link</button>'+(navigator.share?'<button class="btn ghost" id="c-share">Share…</button>':'')+'</div></section>':'')+
-  '<section class="card gold"><h3>Your private link — save it</h3><p class="small">Use this to get back in on another phone or browser. Don’t send this one to anyone.</p><div class="linkbox">'+esc(linkFor(token))+'</div>'+
-  '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="'+esc(linkFor(token))+'">Copy my link</button><button class="btn ghost small" id="c-forget">Sign out on this device</button></div></section>'+footNav();
+  '<section class="card"><h3>📱 Put it on your iPhone Home Screen</h3><ol class="flow small"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with the arrow).</li><li>Tap <b>Add to Home Screen</b> → <b>Add</b>.</li></ol><p class="small muted" style="margin:6px 0 0">It opens like an app and asks for your PIN each time.</p></section>'+
+  '<section class="card gold"><h3>Your private link</h3><p class="small">Your link + your 6-digit PIN are both needed to get in. Keep your PIN to yourself.</p><div class="linkbox">'+esc(linkFor(link))+'</div>'+
+  '<div class="row" style="margin-top:12px"><button class="btn ghost small" data-copy="'+esc(linkFor(link))+'">Copy my link</button><button class="btn ghost small" id="c-forget">Remove from this device</button></div></section>'+footNav();
 };
 V.answer=function(){
   if(!S) return needSession();
@@ -477,6 +493,49 @@ V.forward=function(){
   setTimeout(function(){Array.prototype.forEach.call(document.querySelectorAll('textarea[data-plan^="day"]'),function(t){t.value=pl[t.dataset.plan]||"";});},0);
   return h+footNav();
 };
+function pinFields(){
+  return '<div class="field"><label class="lbl" for="pin1">Create a 6-digit PIN</label><input id="pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>'+
+         '<div class="field"><label class="lbl" for="pin2">Type it again</label><input id="pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" placeholder="••••••"></div>'+
+         '<p class="small muted">Only you know this PIN. Nobody can open your answers without it — not even with your link.</p>';
+}
+function readNewPin(){
+  var a=$("pin1").value.trim(), b=$("pin2").value.trim();
+  if(!/^[0-9]{6}$/.test(a)){toast("PIN must be exactly 6 digits.");return null;}
+  if(a!==b){toast("The two PINs don’t match.");return null;}
+  return a;
+}
+var linkInfo=null;
+V.pin=function(){
+  if(!linkInfo) return '<section class="card">Checking your link…</section>';
+  if(linkInfo.error) return '<section class="card"><h2 class="title">This link isn’t valid</h2><p>Ask for a fresh invite, or start your own session.</p><button class="btn" id="c-forget">Start over</button></section>';
+  var nm=esc(linkInfo.name||"");
+  if(!linkInfo.has_pin) return '<section class="card soft"><p class="eyebrow">Welcome'+(nm?', '+nm:'')+'</p><h2 class="title">You’ve been invited</h2><p>This is a private space for the two of you to answer the same questions separately, then decide together what to talk through. Nothing you write is shown until you <b>both</b> submit and agree.</p></section>'+
+    '<section class="card"><h3>First, create your PIN</h3>'+pinFields()+'<button class="btn" id="pin-set">Create PIN &amp; continue</button></section>';
+  return '<section class="card" style="text-align:center"><p class="eyebrow">Locked</p><h2 class="title">Welcome back'+(nm?', '+nm:'')+'</h2><p class="muted">Enter your 6-digit PIN.</p>'+
+    '<input id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" placeholder="••••••" style="max-width:220px;text-align:center;font-size:1.6rem;letter-spacing:.4em;margin:6px auto 14px;display:block">'+
+    '<button class="btn" id="pin-go">Unlock</button><p class="small muted" style="margin-top:14px">Forgot it? For your privacy there’s no reset — ask your partner to start a new session.</p></section>';
+};
+function showPin(){
+  S=null; step="pin"; linkInfo=null; render();
+  rpc("tbc_link_status",{p_link:link}).then(function(r){linkInfo=r;render();var i=$("pin-in")||$("pin1");if(i)i.focus();}).catch(function(e){toast(e.message);});
+}
+function unlock(pin){
+  rpc("tbc_unlock",{p_link:link,p_pin:pin}).then(function(r){
+    if(r.error){toast(r.error);var i=$("pin-in");if(i){i.value="";i.focus();}return;}
+    token=r.key; sessionStorage.setItem("tbc_key",token);
+    return load().then(function(){
+      var h=new URLSearchParams(location.hash.slice(1)).get("s");
+      go(V[h]&&h!=="pin"?h:(S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome")));
+    });
+  }).catch(function(e){toast(e.message);});
+}
+function lockNow(silent){
+  if(token){flush(true); rpc("tbc_lock",{p_token:token},true).catch(function(){});}
+  token=null; S=null; sessionStorage.removeItem("tbc_key");
+  pending={answers:{},notes:{},decision:{},shared:{},plan:{}};
+  if(link) showPin(); else {step="welcome";render();}
+  if(!silent) toast("Locked.");
+}
 function needSession(){return '<section class="card"><h2 class="title">Start or join first</h2><p>Create a private session, or open the invite link you were texted.</p><button class="btn" data-go="connect">Go to Connect →</button></section>';}
 function lockedCard(){var n=names();return '<section class="card soft"><h2 class="title">🔒 Still private</h2><p>This opens when both of you have submitted <b>and</b> agreed to share.</p><ul class="status-list">'+
   '<li><span class="status-dot'+(S.me.submitted?' on':'')+'"></span>You: '+(S.me.submitted?'submitted':'not submitted')+(S.me.consent?', agreed to share':'')+'</li>'+
@@ -518,7 +577,10 @@ document.addEventListener("click",function(e){
   if(d.revsave){var tx=document.querySelector('[data-revtext="'+d.revsave+'"]').value;act(rpc("tbc_agreement",{p_token:token,p_action:"revise",p_id:d.revsave,p_body:tx}),"Revision proposed — waiting for both to accept.");return;}
   switch(el.id){
     case "c-create": create(); break;
-    case "c-forget": if(confirm("Sign out on this device? Make sure you saved your private link first.")){localStorage.removeItem("tbc_token");token=null;S=null;go("welcome");} break;
+    case "c-forget": if(confirm("Remove this session from this device? You’ll need your link and PIN to get back in.")){lockNow(true);link=null;localStorage.removeItem("tbc_link");location.hash="";step="welcome";render();} break;
+    case "lock-btn": lockNow(); break;
+    case "pin-go": unlock($("pin-in").value.trim()); break;
+    case "pin-set": var np=readNewPin(); if(np) unlock(np); break;
     case "c-share": navigator.share({title:"Together by Choice",text:"Your private link for our questionnaire:",url:localStorage.getItem("tbc_partner_link_"+S.me.id)}).catch(function(){}); break;
     case "s-submit":
       var left=TOTAL-answeredCount(S.me.answers);
@@ -538,10 +600,12 @@ function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.r
 function create(){
   var me=$("c-me").value.trim(), pa=$("c-partner").value.trim();
   if(!me||!pa){toast("Add both first names.");return;}
+  var pin=readNewPin(); if(!pin) return;
   $("c-create").disabled=true;
-  rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa}).then(function(r){
-    token=r.my_token; localStorage.setItem("tbc_token",token);
-    return load().then(function(){localStorage.setItem("tbc_partner_link_"+S.me.id,linkFor(r.partner_token));});
+  rpc("tbc_create_session",{p_my_name:me,p_partner_name:pa,p_pin:pin}).then(function(r){
+    token=r.key; sessionStorage.setItem("tbc_key",token);
+    link=r.my_link; localStorage.setItem("tbc_link",link);
+    return load().then(function(){localStorage.setItem("tbc_partner_link_"+S.me.id,linkFor(r.partner_link));});
   }).then(function(){go("connect");toast("Session created. Now text the invite.");})
   .catch(function(e){toast("Couldn’t create session: "+e.message);$("c-create").disabled=false;});
 }
@@ -576,25 +640,34 @@ function poll(){
   }).catch(function(){});
 }
 setInterval(poll,7000);
-document.addEventListener("visibilitychange",function(){if(document.hidden)flush(true);else poll();});
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden){hiddenAt=Date.now();flush(true);}
+  else if(token && hiddenAt && Date.now()-hiddenAt>10*60*1000){lockNow(true);}
+  else poll();
+});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="pin-in"){unlock(e.target.value.trim());}});
 window.addEventListener("pagehide",function(){flush(true);});
 
 /* ---------- boot ---------- */
 function boot(){
   var h=new URLSearchParams(location.hash.slice(1));
-  if(h.get("t")){token=h.get("t");localStorage.setItem("tbc_token",token);} else token=localStorage.getItem("tbc_token");
+  localStorage.removeItem("tbc_token");
+  if(h.get("t")){link=h.get("t");localStorage.setItem("tbc_link",link);} else link=localStorage.getItem("tbc_link");
+  if(link && !h.get("t")) history.replaceState(null,"","#t="+link+(h.get("s")?"&s="+h.get("s"):""));
+  token=sessionStorage.getItem("tbc_key");
   var want=h.get("s");
-  if(!token){step=want==="connect"?"connect":"welcome";render();return;}
+  if(!link){step=want==="connect"?"connect":"welcome";render();return;}
+  if(!token){showPin();return;}
   $("view").innerHTML='<section class="card">Opening your private session…</section>';
   load().then(function(){
     step = STEPS.some(function(s){return s.id===want;}) ? want : (S.me.submitted?"submit":(answeredCount(S.me.answers)?"answer":"welcome"));
     render();
-  }).catch(function(e){step="welcome";render();if(!/invalid/.test(e.message))toast("Couldn’t connect: "+e.message);});
+  }).catch(function(e){if(!/session expired/.test(e.message)){step="welcome";render();toast("Couldn’t connect: "+e.message);}});
 }
 window.addEventListener("hashchange",function(){
   var h=new URLSearchParams(location.hash.slice(1));
-  if(h.get("t")&&h.get("t")!==token){location.reload();return;}
-  var s=h.get("s"); if(s&&s!==step&&V[s]){step=s;render();window.scrollTo(0,0);}
+  if(h.get("t")&&h.get("t")!==link){location.reload();return;}
+  var s=h.get("s"); if(s&&s!==step&&V[s]&&s!=="pin"&&S){step=s;render();window.scrollTo(0,0);}
 });
 boot();
 })();
